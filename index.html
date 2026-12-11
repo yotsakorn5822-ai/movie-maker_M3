@@ -1934,6 +1934,7 @@
     function showView(viewId) {
       stopQuizTimer();
       stopMiniGameTimer();
+      cleanupLessonDemos();
       ["viewHub", "viewLesson", "viewTeacher"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
@@ -1941,6 +1942,7 @@
     }
 
     function openEpisode(epId, initialTab = "content") {
+      cleanupLessonDemos();
       currentEpId = epId;
       currentEpTab = initialTab;
       const ep = EPISODES.find(e => e.id === epId);
@@ -2030,6 +2032,8 @@
         `;
       }).join("");
 
+      html += `<div id="lessonInteractiveDemoMount" class="rounded-2xl bg-cinema-surface border-2 border-cinema-gold/40 p-5 sm:p-6 space-y-4"></div>`;
+
       html += `
         <div class="flex flex-wrap justify-end gap-3 pt-2">
           <button id="btnGoToLabFromContent" class="px-5 py-2.5 rounded-xl bg-cinema-card hover:bg-cinema-border border border-cinema-gold/40 text-cinema-gold font-display font-semibold text-sm flex items-center gap-2 transition">
@@ -2043,9 +2047,925 @@
         </div>
       `;
 
+      cleanupLessonDemos();
       container.innerHTML = html;
+      const demoMount = document.getElementById("lessonInteractiveDemoMount");
+      if (demoMount) mountLessonInteractiveDemo(ep.id, demoMount);
       document.getElementById("btnGoToLabFromContent").addEventListener("click", () => switchEpisodeTab("lab"));
       document.getElementById("btnGoToQuizFromContent").addEventListener("click", () => switchEpisodeTab("quiz"));
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // IN-LESSON INTERACTIVE DEMOS (EP.01 - EP.06)
+    // =========================================================================
+    let lessonDemoCleanupFns = [];
+    function cleanupLessonDemos() {
+      lessonDemoCleanupFns.forEach(fn => { try { fn(); } catch (e) {} });
+      lessonDemoCleanupFns = [];
+    }
+
+    function playDemoNote(freq, dur = 0.14, type = "sine", gainVal = 0.08) {
+      try {
+        if (typeof sfxMuted !== "undefined" && sfxMuted) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, Math.round(dur * 1000) + 100);
+      } catch (e) {}
+    }
+
+    function mountLessonInteractiveDemo(epId, container) {
+      if (epId === 1) mountDemoEp1(container);
+      else if (epId === 2) mountDemoEp2(container);
+      else if (epId === 3) mountDemoEp3(container);
+      else if (epId === 4) mountDemoEp4(container);
+      else if (epId === 5) mountDemoEp5(container);
+      else if (epId === 6) mountDemoEp6(container);
+    }
+
+    // DEMO EP.01: FPS Simulator (6/12/24/60 FPS) + Bitmap vs Vector Zoom
+    function mountDemoEp1(container) {
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-display font-bold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>สาธิตโต้ตอบในบทเรียน • EP.01</span>
+            </span>
+            <h3 class="text-lg font-display font-bold text-white mt-1">ทดลองปรับเฟรมเรต (FPS) และซูมภาพ Bitmap vs Vector</h3>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- FPS Simulator -->
+          <div class="rounded-xl bg-cinema-bg border border-cinema-border p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-display font-bold text-sm text-cinema-gold">1. ตัวจำลองความลื่นไหล (FPS)</div>
+              <span id="demo1FpsBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-cinema-gold text-black font-bold">24 FPS (มาตรฐานหนัง)</span>
+            </div>
+            <div class="relative h-24 rounded-lg bg-black/70 border border-cinema-border overflow-hidden flex items-center">
+              <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-gray-700"></div>
+              <div id="demo1Ball" class="w-10 h-10 rounded-full bg-cinema-gold shadow-lg flex items-center justify-center text-black font-display font-extrabold text-xs" style="position:absolute; left:12px;">🎬</div>
+              <div id="demo1FrameCounter" class="absolute right-2 bottom-1.5 text-[10px] font-mono text-gray-400">Frame: 0</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-demo1-fps="6" class="demo1-fps-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">6 FPS (กระตุก)</button>
+              <button type="button" data-demo1-fps="12" class="demo1-fps-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">12 FPS (การ์ตูน)</button>
+              <button type="button" data-demo1-fps="24" class="demo1-fps-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-gold text-black font-bold">24 FPS (หนังโรง)</button>
+              <button type="button" data-demo1-fps="60" class="demo1-fps-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">60 FPS (ลื่นมาก)</button>
+            </div>
+            <p id="demo1FpsDesc" class="text-xs text-gray-300">24 เฟรมต่อวินาที คือมาตรฐานภาพยนตร์ที่ให้ความเป็นธรรมชาติแบบโรงหนัง</p>
+          </div>
+          <!-- Bitmap vs Vector Zoom -->
+          <div class="rounded-xl bg-cinema-bg border border-cinema-border p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-display font-bold text-sm text-cinema-gold">2. ซูมเทียบ Bitmap vs Vector</div>
+              <span id="demo1ZoomLabel" class="text-xs font-mono text-cinema-gold font-bold">ขยาย 3.0x</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-lg bg-black/70 border border-cinema-border p-2 text-center space-y-1">
+                <div class="text-[11px] font-display text-gray-300">Bitmap (เม็ดพิกเซล)</div>
+                <div class="h-24 overflow-hidden flex items-center justify-center rounded bg-zinc-900">
+                  <canvas id="demo1BitmapCanvas" width="20" height="20" style="width:48px;height:48px;image-rendering:pixelated;transform:scale(3);"></canvas>
+                </div>
+              </div>
+              <div class="rounded-lg bg-black/70 border border-cinema-border p-2 text-center space-y-1">
+                <div class="text-[11px] font-display text-gray-300">Vector (สมการคณิตฯ)</div>
+                <div class="h-24 overflow-hidden flex items-center justify-center rounded bg-zinc-900">
+                  <svg id="demo1VectorSvg" viewBox="0 0 40 40" class="w-12 h-12" style="transform:scale(3);">
+                    <polygon points="20,4 25,15 37,16 28,24 30,36 20,30 10,36 12,24 3,16 15,15" fill="#F5C542" stroke="#ffffff" stroke-width="1.5"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-400">1x</span>
+              <input id="demo1ZoomSlider" type="range" min="1" max="6" step="0.5" value="3" class="w-full accent-cinema-gold" />
+              <span class="text-xs text-gray-400">6x</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Draw pixelated star on 20x20 canvas
+      const bmpCanvas = document.getElementById("demo1BitmapCanvas");
+      if (bmpCanvas) {
+        const bctx = bmpCanvas.getContext("2d");
+        bctx.clearRect(0, 0, 20, 20);
+        bctx.fillStyle = "#F5C542";
+        bctx.beginPath();
+        const pts = [[10,2],[12.5,7.5],[18.5,8],[14,12],[15,18],[10,15],[5,18],[6,12],[1.5,8],[7.5,7.5]];
+        pts.forEach((p, i) => i === 0 ? bctx.moveTo(p[0], p[1]) : bctx.lineTo(p[0], p[1]));
+        bctx.closePath();
+        bctx.fill();
+      }
+
+      const zoomSlider = document.getElementById("demo1ZoomSlider");
+      const zoomLabel = document.getElementById("demo1ZoomLabel");
+      const vecSvg = document.getElementById("demo1VectorSvg");
+      zoomSlider.addEventListener("input", () => {
+        const z = Number(zoomSlider.value);
+        zoomLabel.textContent = `ขยาย ${z.toFixed(1)}x`;
+        if (bmpCanvas) bmpCanvas.style.transform = `scale(${z})`;
+        if (vecSvg) vecSvg.style.transform = `scale(${z})`;
+      });
+
+      let fps = 24;
+      let frameCount = 0;
+      let startTime = performance.now();
+      let timerId = null;
+      const ball = document.getElementById("demo1Ball");
+      const counter = document.getElementById("demo1FrameCounter");
+      const fpsBadge = document.getElementById("demo1FpsBadge");
+      const fpsDesc = document.getElementById("demo1FpsDesc");
+
+      const fpsMeta = {
+        6: { label: "6 FPS (กระตุกชัด)", desc: "เฟรมน้อยมาก ตาคนแยกออกเป็นภาพนิ่งทีละภาพ (คล้าย Stop Motion ช้าๆ)" },
+        12: { label: "12 FPS (สไตล์แอนิเมชัน)", desc: "12 เฟรมต่อวินาที นิยมใช้ในการ์ตูน 2D ให้ความรู้สึกมีสไตล์แต่ยังเห็นจังหวะกระตุกเล็กน้อย" },
+        24: { label: "24 FPS (มาตรฐานหนัง)", desc: "24 เฟรมต่อวินาที คือมาตรฐานภาพยนตร์ที่ให้ความเป็นธรรมชาติแบบโรงหนัง" },
+        60: { label: "60 FPS (ลื่นไหลมาก)", desc: "60 เฟรมต่อวินาที ลื่นไหลคมชัดมาก เหมาะกับกีฬา เกม หรือถ่ายเพื่อทำ Slow Motion" }
+      };
+
+      function startFpsLoop() {
+        if (timerId) clearInterval(timerId);
+        timerId = setInterval(() => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          const phase = (Math.sin(elapsed * 2.2) + 1) / 2; // 0..1
+          const trackW = (ball.parentElement ? ball.parentElement.clientWidth : 280) - 56;
+          ball.style.left = `${12 + phase * Math.max(trackW, 80)}px`;
+          frameCount++;
+          counter.textContent = `Frame: ${frameCount}`;
+        }, Math.round(1000 / fps));
+      }
+
+      container.querySelectorAll(".demo1-fps-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          fps = Number(btn.dataset.demo1Fps);
+          frameCount = 0;
+          fpsBadge.textContent = fpsMeta[fps].label;
+          fpsDesc.textContent = fpsMeta[fps].desc;
+          container.querySelectorAll(".demo1-fps-btn").forEach(b => {
+            const active = Number(b.dataset.demo1Fps) === fps;
+            b.className = active
+              ? "demo1-fps-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-gold text-black font-bold"
+              : "demo1-fps-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold";
+          });
+          playDemoNote(320 + fps * 5, 0.08, "triangle", 0.06);
+          startFpsLoop();
+        });
+      });
+
+      startFpsLoop();
+      lessonDemoCleanupFns.push(() => { if (timerId) clearInterval(timerId); });
+    }
+
+    // DEMO EP.02: Mood & Storytelling Switcher (Same Footage, Different Emotion)
+    function mountDemoEp2(container) {
+      const moods = {
+        drama: {
+          title: "ดราม่าซึ้งกินใจ",
+          bg: "linear-gradient(135deg, #1e293b 0%, #3b2d52 55%, #b45309 100%)",
+          badge: "Emotion: อบอุ่นปนเศร้า",
+          subtitle: "“วันสุดท้ายก่อนแยกย้าย... ไม่มีใครอยากพูดคำว่าลาก่อน”",
+          message: "มิตรภาพมีค่าเสมอ แม้เวลาจะพาเราไปคนละทาง",
+          notes: [261.6, 329.6, 392.0, 493.8],
+          filter: "sepia(0.25) contrast(1.05)"
+        },
+        horror: {
+          title: "สยองขวัญลึกลับ",
+          bg: "linear-gradient(135deg, #020617 0%, #0f172a 55%, #115e59 100%)",
+          badge: "Emotion: ระทึกขวัญ กดดัน",
+          subtitle: "“เสียงฝีเท้าเดินตามมาข้างหลัง... ทั้งที่ตึกนี้ไม่มีใครอยู่แล้ว”",
+          message: "ความเงียบและความมืดช่วยสร้างแรงกดดันโดยไม่ต้องเห็นผี",
+          notes: [138.6, 146.8, 130.8],
+          filter: "grayscale(0.6) contrast(1.35) brightness(0.75)"
+        },
+        comedy: {
+          title: "คอมเมดี้สายฮา",
+          bg: "linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #facc15 100%)",
+          badge: "Emotion: สดใส สนุกสนาน",
+          subtitle: "“รีบวิ่งไปโรงอาหารให้ไว! ข้าวหน้าไก่ทอดเหลือจานสุดท้ายแล้ว!”",
+          message: "จังหวะที่กระฉับกระเฉงและสีสันสดใสเปลี่ยนเรื่องธรรมดาให้ขำได้",
+          notes: [523.2, 659.2, 783.9, 1046.5],
+          filter: "saturate(1.4) brightness(1.08)"
+        },
+        action: {
+          title: "แอ็กชันเร้าใจ",
+          bg: "linear-gradient(135deg, #111827 0%, #7c2d12 55%, #0f766e 100%)",
+          badge: "Emotion: ตื่นเต้น เร่งรีบ",
+          subtitle: "“เหลืออีก 30 วินาทีก่อนหมดเวลาส่งงาน! ภารกิจนี้ห้ามพลาด!”",
+          message: "สีตัดกันแรง (Teal & Orange) และข้อความกระชับช่วยเร่งจังหวะใจคนดู",
+          notes: [220, 220, 293.7, 329.6],
+          filter: "contrast(1.3) saturate(1.2)"
+        }
+      };
+
+      container.innerHTML = `
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-display font-bold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>สาธิตโต้ตอบในบทเรียน • EP.02</span>
+          </span>
+          <h3 class="text-lg font-display font-bold text-white mt-1">เครื่องเปลี่ยนอารมณ์ฉาก: ภาพเดียวกัน แต่เล่าต่างกัน</h3>
+          <p class="text-xs text-gray-300 mt-0.5">ลองกดสลับแนวหนังด้านล่าง เพื่อดูว่าเมื่อคง <strong>Idea</strong> เดิม (นักเรียนเดินที่ระเบียงตึก) แต่เปลี่ยน <strong>Message + Emotion</strong> ความรู้สึกคนดูเปลี่ยนไปแค่ไหน</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+          <div class="lg:col-span-2 relative rounded-xl overflow-hidden border border-cinema-border min-h-[210px] flex flex-col justify-between p-4 transition-all duration-500" id="demo2Stage" style="background:${moods.drama.bg};">
+            <div class="flex items-center justify-between z-10">
+              <span class="px-2.5 py-1 rounded bg-black/60 text-cinema-gold text-xs font-display font-bold" id="demo2Badge">${moods.drama.badge}</span>
+              <span class="px-2 py-0.5 rounded bg-black/50 text-white text-[11px] font-mono">SCENE: โถงทางเดินโรงเรียน</span>
+            </div>
+            <!-- Base SVG Silhouette -->
+            <div class="my-2 flex items-center justify-center transition-all duration-500" id="demo2Visual" style="filter:${moods.drama.filter};">
+              <svg viewBox="0 0 320 110" class="w-full max-w-sm h-28">
+                <rect x="0" y="88" width="320" height="22" fill="rgba(0,0,0,0.45)"/>
+                <rect x="25" y="15" width="42" height="65" rx="3" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.3)"/>
+                <rect x="90" y="15" width="42" height="65" rx="3" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.3)"/>
+                <rect x="190" y="15" width="42" height="65" rx="3" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.3)"/>
+                <rect x="255" y="15" width="42" height="65" rx="3" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.3)"/>
+                <!-- Student figure -->
+                <circle cx="160" cy="40" r="11" fill="#F5C542"/>
+                <rect x="150" y="53" width="20" height="26" rx="6" fill="#ffffff"/>
+                <line x1="154" y1="79" x2="149" y2="96" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                <line x1="166" y1="79" x2="172" y2="96" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="bg-black/75 border border-white/15 rounded-lg px-3 py-2 text-center z-10">
+              <p id="demo2Subtitle" class="text-sm font-display text-white font-semibold">${moods.drama.subtitle}</p>
+            </div>
+          </div>
+          <div class="rounded-xl bg-cinema-bg border border-cinema-border p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="text-xs font-display font-bold text-cinema-gold uppercase">เลือกอารมณ์การเล่าเรื่อง</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-demo2-mood="drama" class="demo2-btn px-3 py-2 rounded-lg text-xs font-display font-bold bg-cinema-gold text-black">🌅 ดราม่า</button>
+                <button type="button" data-demo2-mood="horror" class="demo2-btn px-3 py-2 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">👻 สยองขวัญ</button>
+                <button type="button" data-demo2-mood="comedy" class="demo2-btn px-3 py-2 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">😂 คอมเมดี้</button>
+                <button type="button" data-demo2-mood="action" class="demo2-btn px-3 py-2 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">🔥 แอ็กชัน</button>
+              </div>
+            </div>
+            <div class="rounded-lg bg-cinema-surface border border-cinema-border p-3 space-y-1">
+              <div class="text-[11px] font-display text-cinema-gold font-bold">แก่นสารที่เปลี่ยนไป (Message)</div>
+              <p id="demo2Message" class="text-xs text-gray-200 leading-relaxed">${moods.drama.message}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".demo2-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.demo2Mood;
+          const m = moods[key];
+          document.getElementById("demo2Stage").style.background = m.bg;
+          document.getElementById("demo2Visual").style.filter = m.filter;
+          document.getElementById("demo2Badge").textContent = m.badge;
+          document.getElementById("demo2Subtitle").textContent = m.subtitle;
+          document.getElementById("demo2Message").textContent = m.message;
+          container.querySelectorAll(".demo2-btn").forEach(b => {
+            const active = b.dataset.demo2Mood === key;
+            b.className = active
+              ? "demo2-btn px-3 py-2 rounded-lg text-xs font-display font-bold bg-cinema-gold text-black"
+              : "demo2-btn px-3 py-2 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold";
+          });
+          m.notes.forEach((n, idx) => setTimeout(() => playDemoNote(n, 0.16, key === "horror" ? "sawtooth" : "triangle", 0.05), idx * 95));
+        });
+      });
+    }
+
+    // DEMO EP.03: Interactive Camera Viewfinder & Composition (Rule of Thirds + Headroom + 11 Angles)
+    function mountDemoEp3(container) {
+      const shots = [
+        { id: "els", name: "ELS (ไกลมาก)", scale: 0.55, y: 12, rot: 0, ots: false, bird: false, desc: "เห็นฉากหลังกว้างมาก ตัวละครเล็กนิดเดียว ใช้เปิดเรื่องบอกสถานที่" },
+        { id: "ls", name: "LS (เต็มตัว)", scale: 0.78, y: 8, rot: 0, ots: false, bird: false, desc: "เห็นตัวละครเต็มตัวตั้งแต่หัวจรดเท้า พร้อมสภาพแวดล้อมรอบข้าง" },
+        { id: "ms", name: "MS (ครึ่งตัว)", scale: 1.15, y: 14, rot: 0, ots: false, bird: false, desc: "เห็นตั้งแต่เอวขึ้นไป เหมาะกับฉากสนทนาและการแสดงท่าทาง" },
+        { id: "cu", name: "CU (ใกล้)", scale: 1.75, y: 34, rot: 0, ots: false, bird: false, desc: "เน้นใบหน้าและแววตา สื่อสารอารมณ์ตัวละครได้ชัดเจนที่สุด" },
+        { id: "ecu", name: "ECU (ใกล้มาก)", scale: 2.5, y: 54, rot: 0, ots: false, bird: false, desc: "เจาะเฉพาะดวงตาหรือรายละเอียดเล็กๆ เพื่อสร้างความตึงเครียด" },
+        { id: "eye", name: "Eye-Level", scale: 1.15, y: 14, rot: 0, ots: false, bird: false, desc: "ระดับสายตาปกติ ให้ความรู้สึกเป็นกลาง เสมอภาคกับคนดู" },
+        { id: "high", name: "High Angle", scale: 0.95, y: 26, rot: 0, ots: false, bird: false, desc: "มุมสูงกดลง ทำให้ตัวละครดูตัวเล็ก อ่อนแอ หรือตกเป็นรอง" },
+        { id: "low", name: "Low Angle", scale: 1.25, y: -10, rot: 0, ots: false, bird: false, desc: "มุมต่ำเสยขึ้น ทำให้ตัวละครดูยิ่งใหญ่ มีอำนาจ หรือน่าเกรงขาม" },
+        { id: "ots", name: "OTS (ข้ามไหล่)", scale: 1.2, y: 14, rot: 0, ots: true, bird: false, desc: "ถ่ายข้ามไหล่คู่สนทนา ให้คนดูรู้สึกเหมือนเข้าไปยืนฟังในวงสนทนา" },
+        { id: "bird", name: "Bird's-Eye", scale: 0.85, y: 0, rot: 0, ots: false, bird: true, desc: "มุมมองจากด้านบนตรงลงมาเหมือนนกมอง ช่วยเห็นแผนผังพื้นที่ทั้งหมด" },
+        { id: "dutch", name: "Dutch Angle", scale: 1.18, y: 12, rot: -13, ots: false, bird: false, desc: "เอียงกล้องให้เส้นขอบฟ้าเฉียง สร้างความรู้สึกไม่มั่นคง สับสน หรือลึกลับ" }
+      ];
+      let currentShot = shots[2]; // MS
+      let showGrid = true;
+      let showHeadroom = true;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-display font-bold">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>สาธิตโต้ตอบในบทเรียน • EP.03</span>
+            </span>
+            <h3 class="text-lg font-display font-bold text-white mt-1">ช่องมองภาพกล้องจำลอง (Viewfinder & Framing Lab)</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="demo3ToggleGrid" class="px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-cinema-gold text-black">เส้นกฎสามส่วน: เปิด</button>
+            <button type="button" id="demo3ToggleHead" class="px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-cinema-gold text-black">เส้น Headroom: เปิด</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <!-- Viewfinder Screen -->
+          <div class="lg:col-span-3 space-y-3">
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-gradient-to-b from-slate-800 via-slate-900 to-zinc-950 border-2 border-zinc-700 select-none">
+              <!-- Camera HUD -->
+              <div class="absolute top-2.5 left-3 z-20 flex items-center gap-2 text-[11px] font-mono text-white">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-600/90 font-bold">● REC</span>
+                <span id="demo3HudShot" class="px-1.5 py-0.5 rounded bg-black/60 text-cinema-gold font-bold">MS (ครึ่งตัว)</span>
+              </div>
+              <div class="absolute top-2.5 right-3 z-20 text-[10px] font-mono text-gray-300 bg-black/50 px-2 py-0.5 rounded">1/50 • f/2.8 • ISO 400</div>
+              <!-- Animated Subject Layer -->
+              <div id="demo3CameraScene" class="absolute inset-0 flex items-center justify-center transition-transform duration-300">
+                <!-- Background horizon -->
+                <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-emerald-950/60 to-transparent"></div>
+                <div class="absolute inset-x-0 top-[66%] border-t border-white/15"></div>
+                <!-- Character SVG -->
+                <svg id="demo3SubjectSvg" viewBox="0 0 120 150" class="w-32 h-40 transition-transform duration-200">
+                  <!-- Hair & Head -->
+                  <circle cx="60" cy="40" r="18" fill="#FDE68A"/>
+                  <path d="M42 36 C44 18, 76 18, 78 36 Z" fill="#1F2937"/>
+                  <!-- Eyes -->
+                  <circle cx="54" cy="40" r="2.2" fill="#111827"/>
+                  <circle cx="66" cy="40" r="2.2" fill="#111827"/>
+                  <path d="M55 48 Q60 52 65 48" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <!-- Torso -->
+                  <rect x="40" y="60" width="40" height="46" rx="12" fill="#F5C542"/>
+                  <!-- Legs -->
+                  <rect x="45" y="104" width="12" height="38" rx="5" fill="#1E293B"/>
+                  <rect x="63" y="104" width="12" height="38" rx="5" fill="#1E293B"/>
+                </svg>
+                <!-- Bird's Eye Overlay -->
+                <div id="demo3BirdOverlay" class="hidden absolute inset-0 items-center justify-center bg-slate-900">
+                  <div class="w-40 h-40 rounded-full border-2 border-dashed border-white/20 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-full bg-cinema-gold border-4 border-zinc-900 shadow-xl flex items-center justify-center text-xs font-bold text-black">TOP</div>
+                  </div>
+                </div>
+              </div>
+              <!-- OTS Foreground Shoulder -->
+              <div id="demo3OtsOverlay" class="hidden absolute -left-8 -bottom-6 w-40 h-44 rounded-tr-[80px] bg-black/85 border-t-2 border-r-2 border-zinc-700 z-10 pointer-events-none"></div>
+              <!-- Rule of Thirds Grid -->
+              <div id="demo3GridOverlay" class="absolute inset-0 z-10 pointer-events-none">
+                <div class="absolute left-1/3 inset-y-0 border-l border-cinema-gold/50"></div>
+                <div class="absolute left-2/3 inset-y-0 border-l border-cinema-gold/50"></div>
+                <div class="absolute top-1/3 inset-x-0 border-t border-cinema-gold/50"></div>
+                <div class="absolute top-2/3 inset-x-0 border-t border-cinema-gold/50"></div>
+                <div class="absolute left-1/3 top-1/3 w-2.5 h-2.5 -ml-1 -mt-1 rounded-full bg-cinema-gold/80"></div>
+                <div class="absolute left-2/3 top-1/3 w-2.5 h-2.5 -ml-1 -mt-1 rounded-full bg-cinema-gold/80"></div>
+              </div>
+              <!-- Headroom Guide -->
+              <div id="demo3HeadOverlay" class="absolute inset-x-0 top-[14%] border-t border-dashed border-emerald-400/70 z-10 pointer-events-none">
+                <span class="absolute right-2 -top-4 text-[10px] font-mono text-emerald-300 bg-black/60 px-1 rounded">Headroom Line</span>
+              </div>
+            </div>
+            <!-- Framing Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-cinema-bg border border-cinema-border rounded-xl p-3">
+              <div>
+                <div class="flex justify-between text-xs text-gray-300 mb-1"><span>เลื่อนตัวแบบ ซ้าย–ขวา (Rule of Thirds)</span><span id="demo3XVal" class="font-mono text-cinema-gold">0%</span></div>
+                <input id="demo3SliderX" type="range" min="-35" max="35" value="0" class="w-full accent-cinema-gold" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-gray-300 mb-1"><span>เลื่อนตัวแบบ บน–ล่าง (Headroom)</span><span id="demo3YVal" class="font-mono text-cinema-gold">0%</span></div>
+                <input id="demo3SliderY" type="range" min="-25" max="25" value="0" class="w-full accent-cinema-gold" />
+              </div>
+            </div>
+          </div>
+          <!-- Shot Buttons & Feedback -->
+          <div class="lg:col-span-2 flex flex-col justify-between gap-3 bg-cinema-bg border border-cinema-border rounded-xl p-4">
+            <div class="space-y-2">
+              <div class="text-xs font-display font-bold text-cinema-gold">เลือกมุมกล้อง / ขนาดภาพ (8 Basic + 3 Advance)</div>
+              <div class="flex flex-wrap gap-1.5" id="demo3ShotBtns">
+                ${shots.map(s => `<button type="button" data-demo3-shot="${s.id}" class="demo3-shot-btn px-2.5 py-1 rounded-lg text-xs font-display ${s.id === "ms" ? "bg-cinema-gold text-black font-bold" : "bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold"}">${s.name}</button>`).join("")}
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="rounded-lg bg-cinema-surface border border-cinema-border p-3">
+                <div class="text-[11px] font-display text-cinema-gold font-bold">ความหมายและอารมณ์ภาพ</div>
+                <p id="demo3ShotDesc" class="text-xs text-gray-200 mt-1">${currentShot.desc}</p>
+              </div>
+              <div class="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3">
+                <div class="text-[11px] font-display text-emerald-300 font-bold">ผลวิเคราะห์การจัดองค์ประกอบ</div>
+                <p id="demo3FramingFeedback" class="text-xs text-gray-200 mt-1">ลองเลื่อนตัวแบบไปที่เส้นกฎสามส่วน (ประมาณ -18% หรือ +18%) เพื่อดูสมดุลภาพแบบมืออาชีพ</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      function updateViewfinder() {
+        const scene = document.getElementById("demo3CameraScene");
+        const bird = document.getElementById("demo3BirdOverlay");
+        const ots = document.getElementById("demo3OtsOverlay");
+        const subj = document.getElementById("demo3SubjectSvg");
+        document.getElementById("demo3HudShot").textContent = currentShot.name;
+        document.getElementById("demo3ShotDesc").textContent = currentShot.desc;
+        scene.style.transform = `scale(${currentShot.scale}) translateY(${currentShot.y}px) rotate(${currentShot.rot}deg)`;
+        subj.style.transform = `translate(${offsetX * 2.2}px, ${offsetY * 1.8}px)`;
+        bird.classList.toggle("hidden", !currentShot.bird);
+        bird.classList.toggle("flex", currentShot.bird);
+        ots.classList.toggle("hidden", !currentShot.ots);
+
+        const fb = document.getElementById("demo3FramingFeedback");
+        if (offsetY < -14) {
+          fb.textContent = "⚠️ ศีรษะชิดขอบบนเกินไป (Headroom น้อยไป) ภาพจะดูอึดอัด ควรเลื่อนลงเล็กน้อย";
+        } else if (offsetY > 14) {
+          fb.textContent = "⚠️ พื้นที่เหนือศีรษะเหลือเยอะเกินไป (Headroom กว้างไป) ภาพด้านบนดูโล่งเกินจำเป็น";
+        } else if (Math.abs(offsetX) >= 14 && Math.abs(offsetX) <= 24) {
+          fb.textContent = "✅ ยอดเยี่ยม! ตัวแบบวางอยู่บนเส้นกฎสามส่วน (Rule of Thirds) พร้อมพื้นที่ Looking Room ที่สมดุล";
+        } else {
+          fb.textContent = "👍 จัดวางสมมาตรกลางเฟรมชัดเจน หรือลองเลื่อนซ้าย/ขวาไปที่ ±18% เพื่อวางบนจุดตัดกฎสามส่วน";
+        }
+      }
+
+      container.querySelectorAll(".demo3-shot-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentShot = shots.find(s => s.id === btn.dataset.demo3Shot) || shots[2];
+          container.querySelectorAll(".demo3-shot-btn").forEach(b => {
+            const active = b.dataset.demo3Shot === currentShot.id;
+            b.className = active
+              ? "demo3-shot-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-gold text-black font-bold"
+              : "demo3-shot-btn px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold";
+          });
+          playDemoNote(440, 0.06, "sine", 0.05);
+          updateViewfinder();
+        });
+      });
+
+      document.getElementById("demo3ToggleGrid").addEventListener("click", (e) => {
+        showGrid = !showGrid;
+        document.getElementById("demo3GridOverlay").classList.toggle("hidden", !showGrid);
+        e.currentTarget.textContent = `เส้นกฎสามส่วน: ${showGrid ? "เปิด" : "ปิด"}`;
+      });
+      document.getElementById("demo3ToggleHead").addEventListener("click", (e) => {
+        showHeadroom = !showHeadroom;
+        document.getElementById("demo3HeadOverlay").classList.toggle("hidden", !showHeadroom);
+        e.currentTarget.textContent = `เส้น Headroom: ${showHeadroom ? "เปิด" : "ปิด"}`;
+      });
+      document.getElementById("demo3SliderX").addEventListener("input", (e) => {
+        offsetX = Number(e.target.value);
+        document.getElementById("demo3XVal").textContent = `${offsetX > 0 ? "+" : ""}${offsetX}%`;
+        updateViewfinder();
+      });
+      document.getElementById("demo3SliderY").addEventListener("input", (e) => {
+        offsetY = Number(e.target.value);
+        document.getElementById("demo3YVal").textContent = `${offsetY > 0 ? "+" : ""}${offsetY}%`;
+        updateViewfinder();
+      });
+      updateViewfinder();
+    }
+
+    // DEMO EP.04: Mini NLE Timeline (Hard Cut / J-Cut / L-Cut) + Color Grading
+    function mountDemoEp4(container) {
+      let vCut = 3.0;
+      let aCut = 3.0;
+      let playTime = 0;
+      let isPlaying = false;
+      let playTimer = null;
+      let lastAudioClip = null;
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-display font-bold">
+              <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+              <span>สาธิตโต้ตอบในบทเรียน • EP.04</span>
+            </span>
+            <h3 class="text-lg font-display font-bold text-white mt-1">ไทม์ไลน์ตัดต่อจำลอง (Hard Cut / J-Cut / L-Cut) & ย้อมสีภาพ</h3>
+          </div>
+          <span id="demo4TechBadge" class="px-3 py-1 rounded-full bg-cinema-gold text-black font-display font-bold text-xs">✂️ Hard Cut (ตัดภาพและเสียงพร้อมกัน)</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Preview Monitor + Color Grading -->
+          <div class="rounded-xl bg-cinema-bg border border-cinema-border p-3 space-y-3">
+            <div id="demo4Monitor" class="relative aspect-video rounded-lg overflow-hidden border border-cinema-border flex flex-col items-center justify-center text-center p-3 transition-all duration-150" style="background:linear-gradient(135deg,#1d4ed8,#0f172a);">
+              <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono text-white" id="demo4TimeReadout">00:00.0 / 00:06.0</div>
+              <div class="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-display text-cinema-gold" id="demo4AudioReadout">🔊 เสียงซีน A</div>
+              <div class="text-3xl mb-1" id="demo4SceneIcon">🏫</div>
+              <div class="font-display font-bold text-white text-sm" id="demo4SceneLabel">ซีน A: ห้องเรียน</div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-display font-bold text-cinema-gold">ทดลอง Color Grading (ย้อมโทนสี)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-demo4-grade="none" class="demo4-grade-btn px-2 py-1 rounded text-[11px] font-display bg-cinema-gold text-black font-bold">ปกติ (Correction)</button>
+                <button type="button" data-demo4-grade="sepia(0.45) contrast(1.15) saturate(1.3)" class="demo4-grade-btn px-2 py-1 rounded text-[11px] font-display bg-cinema-card border border-cinema-border text-gray-200">อบอุ่น (Warm)</button>
+                <button type="button" data-demo4-grade="hue-rotate(175deg) contrast(1.2) brightness(0.85)" class="demo4-grade-btn px-2 py-1 rounded text-[11px] font-display bg-cinema-card border border-cinema-border text-gray-200">ระทึก (Cold)</button>
+                <button type="button" data-demo4-grade="grayscale(1) contrast(1.35)" class="demo4-grade-btn px-2 py-1 rounded text-[11px] font-display bg-cinema-card border border-cinema-border text-gray-200">ฟิล์มขาวดำ</button>
+              </div>
+            </div>
+          </div>
+          <!-- NLE Timeline -->
+          <div class="lg:col-span-2 rounded-xl bg-cinema-bg border border-cinema-border p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="demo4PresetHard" class="px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">Hard Cut</button>
+                <button type="button" id="demo4PresetJ" class="px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">J-Cut (เสียงมาก่อนภาพ)</button>
+                <button type="button" id="demo4PresetL" class="px-2.5 py-1 rounded-lg text-xs font-display bg-cinema-card border border-cinema-border text-gray-200 hover:border-cinema-gold">L-Cut (เสียงลากต่อ)</button>
+              </div>
+              <button type="button" id="demo4PlayBtn" class="px-3.5 py-1.5 rounded-lg bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs flex items-center gap-1.5">
+                <span>▶ เล่นไทม์ไลน์</span>
+              </button>
+            </div>
+            <!-- Visual Tracks -->
+            <div class="relative rounded-lg bg-zinc-950 border border-cinema-border p-3 space-y-2.5 overflow-hidden">
+              <!-- Playhead -->
+              <div id="demo4Playhead" class="absolute top-0 bottom-0 w-0.5 bg-red-500 z-20 pointer-events-none" style="left:12px;">
+                <div class="w-2.5 h-2.5 -ml-1 bg-red-500 rounded-b-sm"></div>
+              </div>
+              <!-- V1 Video Track -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] font-mono text-gray-400"><span>V1 • แทร็กภาพ (Video)</span><span id="demo4VCutLabel" class="text-sky-400">จุดตัด: 3.0s</span></div>
+                <div class="h-9 rounded overflow-hidden flex border border-zinc-700 text-[11px] font-display font-bold">
+                  <div id="demo4V1A" class="bg-blue-600/85 text-white flex items-center justify-center truncate px-2 transition-all" style="width:50%;">ซีน A (ห้องเรียน)</div>
+                  <div id="demo4V1B" class="bg-amber-500/90 text-black flex items-center justify-center truncate px-2 transition-all" style="width:50%;">ซีน B (สนามกีฬา)</div>
+                </div>
+              </div>
+              <!-- A1 Audio Track -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] font-mono text-gray-400"><span>A1 • แทร็กเสียง (Audio)</span><span id="demo4ACutLabel" class="text-emerald-400">จุดตัด: 3.0s</span></div>
+                <div class="h-9 rounded overflow-hidden flex border border-zinc-700 text-[11px] font-display font-bold">
+                  <div id="demo4A1A" class="bg-emerald-600/85 text-white flex items-center justify-center truncate px-2 transition-all" style="width:50%;">🔊 เสียงซีน A</div>
+                  <div id="demo4A1B" class="bg-purple-600/85 text-white flex items-center justify-center truncate px-2 transition-all" style="width:50%;">🔊 เสียงซีน B</div>
+                </div>
+              </div>
+            </div>
+            <!-- Interactive Cut Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-gray-300 font-display block mb-1">ลากเลื่อนจุดตัดภาพ (V1)</label>
+                <input id="demo4SliderV" type="range" min="1.5" max="4.5" step="0.5" value="3.0" class="w-full accent-sky-400" />
+              </div>
+              <div>
+                <label class="text-xs text-gray-300 font-display block mb-1">ลากเลื่อนจุดตัดเสียง (A1)</label>
+                <input id="demo4SliderA" type="range" min="1.5" max="4.5" step="0.5" value="3.0" class="w-full accent-emerald-400" />
+              </div>
+            </div>
+            <p id="demo4Explain" class="text-xs text-gray-300 bg-cinema-surface border border-cinema-border rounded-lg px-3 py-2">Hard Cut: ภาพและเสียงเปลี่ยนพร้อมกันที่ 3.0 วินาที เหมาะกับจังหวะตัดต่อตรงไปตรงมา</p>
+          </div>
+        </div>
+      `;
+
+      function updateTimelineUI() {
+        const vPct = (vCut / 6) * 100;
+        const aPct = (aCut / 6) * 100;
+        document.getElementById("demo4V1A").style.width = `${vPct}%`;
+        document.getElementById("demo4V1B").style.width = `${100 - vPct}%`;
+        document.getElementById("demo4A1A").style.width = `${aPct}%`;
+        document.getElementById("demo4A1B").style.width = `${100 - aPct}%`;
+        document.getElementById("demo4VCutLabel").textContent = `จุดตัด: ${vCut.toFixed(1)}s`;
+        document.getElementById("demo4ACutLabel").textContent = `จุดตัด: ${aCut.toFixed(1)}s`;
+        document.getElementById("demo4SliderV").value = vCut;
+        document.getElementById("demo4SliderA").value = aCut;
+
+        const badge = document.getElementById("demo4TechBadge");
+        const exp = document.getElementById("demo4Explain");
+        if (Math.abs(vCut - aCut) < 0.05) {
+          badge.textContent = "✂️ Hard Cut (ตัดพร้อมกัน)";
+          exp.textContent = `Hard Cut: ภาพและเสียงเปลี่ยนพร้อมกันที่ ${vCut.toFixed(1)} วินาที เหมาะกับจังหวะตัดต่อที่กระชับ`;
+        } else if (aCut < vCut) {
+          badge.textContent = "🎧 J-Cut (เสียงซีนใหม่มาก่อนภาพ)";
+          exp.textContent = `J-Cut: เสียงซีน B ดังขึ้นก่อนที่ ${aCut.toFixed(1)}s แล้วภาพค่อยตัดตามที่ ${vCut.toFixed(1)}s ช่วยนำสายตาคนดูเข้าฉากใหม่อย่างลื่นไหล`;
+        } else {
+          badge.textContent = "🎙️ L-Cut (เสียงซีนเก่าลากข้ามไป)";
+          exp.textContent = `L-Cut: ภาพตัดไปซีน B ที่ ${vCut.toFixed(1)}s แต่เสียงซีน A ยังลากต่อถึง ${aCut.toFixed(1)}s ช่วยเชื่อมความรู้สึกระหว่างสองฉาก`;
+        }
+        renderMonitorFrame();
+      }
+
+      function renderMonitorFrame() {
+        const monitor = document.getElementById("demo4Monitor");
+        const isSceneB = playTime >= vCut;
+        const isAudioB = playTime >= aCut;
+        document.getElementById("demo4TimeReadout").textContent = `00:0${playTime.toFixed(1)} / 00:06.0`;
+        document.getElementById("demo4SceneIcon").textContent = isSceneB ? "⚽" : "🏫";
+        document.getElementById("demo4SceneLabel").textContent = isSceneB ? "ซีน B: สนามกีฬา" : "ซีน A: ห้องเรียน";
+        monitor.style.background = isSceneB
+          ? "linear-gradient(135deg,#d97706,#78350f)"
+          : "linear-gradient(135deg,#1d4ed8,#0f172a)";
+        document.getElementById("demo4AudioReadout").textContent = isAudioB ? "🔊 เสียงซีน B (เสียงเชียร์)" : "🔊 เสียงซีน A (เสียงออด)";
+        const ph = document.getElementById("demo4Playhead");
+        ph.style.left = `calc(${(playTime / 6) * 100}% - 1px)`;
+        if (isPlaying && lastAudioClip !== isAudioB) {
+          lastAudioClip = isAudioB;
+          playDemoNote(isAudioB ? 587.3 : 329.6, 0.22, isAudioB ? "triangle" : "sine", 0.07);
+        }
+      }
+
+      function stopDemo4() {
+        isPlaying = false;
+        if (playTimer) clearInterval(playTimer);
+        playTimer = null;
+        const btn = document.getElementById("demo4PlayBtn");
+        if (btn) btn.innerHTML = "<span>▶ เล่นไทม์ไลน์</span>";
+      }
+
+      document.getElementById("demo4PlayBtn").addEventListener("click", () => {
+        if (isPlaying) { stopDemo4(); return; }
+        playTime = 0;
+        lastAudioClip = null;
+        isPlaying = true;
+        document.getElementById("demo4PlayBtn").innerHTML = "<span>⏹ หยุด</span>";
+        playTimer = setInterval(() => {
+          playTime += 0.1;
+          if (playTime >= 6.0) {
+            playTime = 6.0;
+            renderMonitorFrame();
+            stopDemo4();
+            return;
+          }
+          renderMonitorFrame();
+        }, 100);
+      });
+
+      document.getElementById("demo4SliderV").addEventListener("input", (e) => { vCut = Number(e.target.value); updateTimelineUI(); });
+      document.getElementById("demo4SliderA").addEventListener("input", (e) => { aCut = Number(e.target.value); updateTimelineUI(); });
+      document.getElementById("demo4PresetHard").addEventListener("click", () => { vCut = 3.0; aCut = 3.0; updateTimelineUI(); });
+      document.getElementById("demo4PresetJ").addEventListener("click", () => { vCut = 3.5; aCut = 2.0; updateTimelineUI(); });
+      document.getElementById("demo4PresetL").addEventListener("click", () => { vCut = 2.0; aCut = 3.5; updateTimelineUI(); });
+
+      container.querySelectorAll(".demo4-grade-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("demo4Monitor").style.filter = btn.dataset.demo4Grade;
+          container.querySelectorAll(".demo4-grade-btn").forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? "demo4-grade-btn px-2 py-1 rounded text-[11px] font-display bg-cinema-gold text-black font-bold"
+              : "demo4-grade-btn px-2 py-1 rounded text-[11px] font-display bg-cinema-card border border-cinema-border text-gray-200";
+          });
+        });
+      });
+
+      updateTimelineUI();
+      lessonDemoCleanupFns.push(stopDemo4);
+    }
+
+    // DEMO EP.05: Interactive 3-Act Structure Tension Curve
+    function mountDemoEp5(container) {
+      const beats = [
+        { id: "intro", label: "Intro", act: "องก์ 1 (Setup)", x: 40, desc: "แนะนำตัวละครหลักและชีวิตประจำวันปกติก่อนเกิดเรื่อง (เช่น กลุ่มเพื่อน ม.3 ในเรื่อง เพื่อน(ไม่)รัก)" },
+        { id: "inciting", label: "Inciting Incident", act: "องก์ 1 (Setup)", x: 110, desc: "เหตุการณ์จุดชนวนที่ทำให้ชีวิตปกติเปลี่ยนไป และบีบให้ตัวละครต้องตัดสินใจ" },
+        { id: "midpoint", label: "Midpoint", act: "องก์ 2 (Confrontation)", x: 245, desc: "จุดกึ่งกลางเรื่อง ความขัดแย้งเริ่มยกระดับ เดิมพันสูงขึ้น ถอยหลังกลับไม่ได้แล้ว" },
+        { id: "crisis", label: "All is Lost", act: "องก์ 2 (Confrontation)", x: 335, desc: "จุดวิกฤตต่ำสุด ตัวละครผิดหวังหรือทะเลาะแตกหัก จนดูเหมือนจะแพ้แล้ว" },
+        { id: "climax", label: "Climax", act: "องก์ 3 (Resolution)", x: 425, desc: "จุดพีคสุดของเรื่อง! ตัวละครเผชิญหน้าปัญหาครั้งสุดท้ายเพื่อคลี่คลายปมทั้งหมด" },
+        { id: "resolution", label: "Resolution", act: "องก์ 3 (Resolution)", x: 515, desc: "บทสรุปชีวิตใหม่ (New Normal) แสดงให้เห็นว่าตัวละครเติบโตหรือเรียนรู้อะไรจากเรื่องนี้" }
+      ];
+      let t1 = 35, t2 = 62, t3 = 92;
+      let activeBeat = beats[4];
+
+      container.innerHTML = `
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-display font-bold">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            <span>สาธิตโต้ตอบในบทเรียน • EP.05</span>
+          </span>
+          <h3 class="text-lg font-display font-bold text-white mt-1">กราฟความตื่นเต้น 3 องก์ (Interactive 3-Act Tension Curve)</h3>
+          <p class="text-xs text-gray-300 mt-0.5">กดเลือกแต่ละจุดบนกราฟเพื่อดูหน้าที่ของมัน และลองปรับความเข้มข้นแต่ละองก์เพื่อเช็กจังหวะการเล่าเรื่อง</p>
+        </div>
+        <div class="rounded-xl bg-cinema-bg border border-cinema-border p-4 space-y-3">
+          <div class="w-full overflow-x-auto">
+            <svg id="demo5Svg" viewBox="0 0 560 190" class="w-full min-w-[460px] h-44">
+              <!-- Act Zones -->
+              <rect x="10" y="10" width="140" height="150" fill="rgba(59,130,246,0.08)" rx="6"/>
+              <rect x="155" y="10" width="225" height="150" fill="rgba(245,197,66,0.08)" rx="6"/>
+              <rect x="385" y="10" width="165" height="150" fill="rgba(16,185,129,0.08)" rx="6"/>
+              <text x="80" y="26" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="bold">ACT I: ปูเรื่อง (25%)</text>
+              <text x="267" y="26" text-anchor="middle" fill="#F5C542" font-size="11" font-weight="bold">ACT II: เผชิญปัญหา (50%)</text>
+              <text x="467" y="26" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="bold">ACT III: คลี่คลาย (25%)</text>
+              <path id="demo5Path" fill="none" stroke="#F5C542" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g id="demo5Nodes"></g>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-cinema-surface border border-cinema-border rounded-lg p-2.5">
+              <div class="flex justify-between text-xs text-gray-300"><span>ความตื่นเต้นองก์ 1</span><span id="demo5T1Val" class="font-mono text-sky-400">35%</span></div>
+              <input id="demo5T1" type="range" min="15" max="90" value="35" class="w-full accent-sky-400 mt-1" />
+            </div>
+            <div class="bg-cinema-surface border border-cinema-border rounded-lg p-2.5">
+              <div class="flex justify-between text-xs text-gray-300"><span>ความเข้มข้นองก์ 2</span><span id="demo5T2Val" class="font-mono text-cinema-gold">62%</span></div>
+              <input id="demo5T2" type="range" min="20" max="90" value="62" class="w-full accent-cinema-gold mt-1" />
+            </div>
+            <div class="bg-cinema-surface border border-cinema-border rounded-lg p-2.5">
+              <div class="flex justify-between text-xs text-gray-300"><span>จุดพีค Climax (องก์ 3)</span><span id="demo5T3Val" class="font-mono text-emerald-400">92%</span></div>
+              <input id="demo5T3" type="range" min="20" max="98" value="92" class="w-full accent-emerald-400 mt-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-lg bg-cinema-surface border border-cinema-border p-3">
+              <div id="demo5BeatTitle" class="text-xs font-display font-bold text-cinema-gold">Climax • องก์ 3 (Resolution)</div>
+              <p id="demo5BeatDesc" class="text-xs text-gray-200 mt-1 leading-relaxed">${activeBeat.desc}</p>
+            </div>
+            <div class="rounded-lg bg-cinema-surface border border-cinema-gold/30 p-3">
+              <div class="text-xs font-display font-bold text-emerald-300">วิเคราะห์จังหวะเรื่อง (Pacing Check)</div>
+              <p id="demo5PacingMsg" class="text-xs text-gray-200 mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      function yFromTension(val) {
+        return Math.round(152 - (val / 100) * 112);
+      }
+
+      function renderCurve() {
+        const pts = [
+          { beat: beats[0], y: yFromTension(15) },
+          { beat: beats[1], y: yFromTension(t1) },
+          { beat: beats[2], y: yFromTension(t2) },
+          { beat: beats[3], y: yFromTension(Math.max(18, t2 - 26)) },
+          { beat: beats[4], y: yFromTension(t3) },
+          { beat: beats[5], y: yFromTension(22) }
+        ];
+        const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.beat.x} ${p.y}`).join(" ");
+        document.getElementById("demo5Path").setAttribute("d", d);
+
+        const nodesG = document.getElementById("demo5Nodes");
+        nodesG.innerHTML = pts.map(p => {
+          const isAct = p.beat.id === activeBeat.id;
+          return `
+            <g class="cursor-pointer demo5-node" data-beat-id="${p.beat.id}">
+              <circle cx="${p.beat.x}" cy="${p.y}" r="${isAct ? 9 : 6.5}" fill="${isAct ? "#F5C542" : "#18181b"}" stroke="#F5C542" stroke-width="2.5"/>
+              <text x="${p.beat.x}" y="${p.y > 70 ? p.y - 12 : p.y + 18}" text-anchor="middle" fill="#e5e7eb" font-size="10" font-weight="bold">${p.beat.label}</text>
+            </g>
+          `;
+        }).join("");
+
+        nodesG.querySelectorAll(".demo5-node").forEach(el => {
+          el.addEventListener("click", () => {
+            activeBeat = beats.find(b => b.id === el.dataset.beatId) || beats[0];
+            document.getElementById("demo5BeatTitle").textContent = `${activeBeat.label} • ${activeBeat.act}`;
+            document.getElementById("demo5BeatDesc").textContent = activeBeat.desc;
+            playDemoNote(500, 0.06, "sine", 0.05);
+            renderCurve();
+          });
+        });
+
+        const msg = document.getElementById("demo5PacingMsg");
+        if (t3 <= t1 || t3 <= t2) {
+          msg.textContent = "⚠️ จุด Climax ในองก์ 3 ยังไม่พีคกว่าช่วงต้น/กลางเรื่อง คนดูอาจรู้สึกว่าตอนจบแผ่วปลาย ควรดัน Climax ให้สูงสุดครับ";
+        } else if (t1 > t2) {
+          msg.textContent = "⚠️ องก์ 1 ตื่นเต้นแรงกว่าองก์ 2 อาจทำให้กลางเรื่องเนือย ลองค่อยๆ ไต่ระดับจาก องก์ 1 → องก์ 2 → Climax";
+        } else {
+          msg.textContent = "✅ โครงเรื่องไต่ระดับความตื่นเต้นได้สมดุล มีช่วงตกต่ำ (All is Lost) ก่อนพุ่งขึ้นสู่ Climax อย่างทรงพลัง!";
+        }
+      }
+
+      document.getElementById("demo5T1").addEventListener("input", (e) => { t1 = Number(e.target.value); document.getElementById("demo5T1Val").textContent = `${t1}%`; renderCurve(); });
+      document.getElementById("demo5T2").addEventListener("input", (e) => { t2 = Number(e.target.value); document.getElementById("demo5T2Val").textContent = `${t2}%`; renderCurve(); });
+      document.getElementById("demo5T3").addEventListener("input", (e) => { t3 = Number(e.target.value); document.getElementById("demo5T3Val").textContent = `${t3}%`; renderCurve(); });
+      renderCurve();
+    }
+
+    // DEMO EP.06: Storyboard Inner/Outer Arrows -> Live Camera Motion Previewer
+    function mountDemoEp6(container) {
+      let subjectMove = "right";
+      let cameraMove = "pan-right";
+      let animTimeout = null;
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-display font-bold">
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
+              <span>สาธิตโต้ตอบในบทเรียน • EP.06</span>
+            </span>
+            <h3 class="text-lg font-display font-bold text-white mt-1">ทดลองลูกศรในกรอบ vs นอกกรอบ สู่ภาพถ่ายจริง</h3>
+          </div>
+          <button type="button" id="demo6PlayBtn" class="px-4 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs flex items-center gap-1.5 transition">
+            <span>▶ จำลองภาพถ่ายจริง</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Left: Storyboard Paper -->
+          <div class="rounded-xl bg-cinema-bg border border-cinema-border p-4 space-y-3">
+            <div class="text-xs font-display font-bold text-cinema-gold">1. แผ่น Storyboard (ดูตำแหน่งลูกศร)</div>
+            <div class="relative bg-amber-50 text-zinc-900 rounded-lg p-4 border-2 border-dashed border-zinc-400">
+              <!-- Outer Arrow Indicator -->
+              <div id="demo6OuterArrowBadge" class="text-center text-xs font-display font-extrabold text-red-600 mb-1.5">ลูกศรนอกกรอบ: ➡ แพนกล้องตามไปขวา (Pan Right)</div>
+              <div class="relative h-32 bg-white border-2 border-zinc-800 rounded flex items-center justify-center overflow-hidden">
+                <!-- Stick Figure -->
+                <svg viewBox="0 0 120 90" class="w-36 h-24">
+                  <circle cx="45" cy="24" r="9" fill="none" stroke="#18181b" stroke-width="3"/>
+                  <line x1="45" y1="33" x2="45" y2="60" stroke="#18181b" stroke-width="3"/>
+                  <line x1="30" y1="45" x2="60" y2="45" stroke="#18181b" stroke-width="3"/>
+                  <line x1="45" y1="60" x2="34" y2="80" stroke="#18181b" stroke-width="3"/>
+                  <line x1="45" y1="60" x2="56" y2="80" stroke="#18181b" stroke-width="3"/>
+                  <!-- Inner Arrow -->
+                  <g id="demo6InnerArrowSvg">
+                    <line x1="66" y1="45" x2="104" y2="45" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="104,45 94,38 94,52" fill="#2563eb"/>
+                  </g>
+                </svg>
+                <span id="demo6InnerLabel" class="absolute bottom-1 right-2 text-[10px] font-display font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">ลูกศรในกรอบ: ตัวละครเดินขวา</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] font-display font-bold text-sky-400 block mb-1">ลูกศรในกรอบ (ตัวละครขยับ)</label>
+                <select id="demo6SubjectSelect" class="w-full rounded-lg bg-cinema-surface border border-cinema-border px-2.5 py-1.5 text-xs text-white">
+                  <option value="stay">อยู่นิ่ง</option>
+                  <option value="right" selected>เดินไปขวา →</option>
+                  <option value="left">เดินไปซ้าย ←</option>
+                  <option value="jump">กระโดดขึ้น ↑</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-display font-bold text-red-400 block mb-1">ลูกศรนอกกรอบ (กล้องขยับ)</label>
+                <select id="demo6CameraSelect" class="w-full rounded-lg bg-cinema-surface border border-cinema-border px-2.5 py-1.5 text-xs text-white">
+                  <option value="static">กล้องนิ่ง (Static)</option>
+                  <option value="pan-right" selected>แพนขวา (Pan Right)</option>
+                  <option value="zoom-in">ซูมเข้า (Zoom In)</option>
+                  <option value="zoom-out">ซูมออก (Zoom Out)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <!-- Right: Live Camera Result -->
+          <div class="rounded-xl bg-cinema-bg border border-cinema-border p-4 flex flex-col justify-between gap-3">
+            <div class="text-xs font-display font-bold text-emerald-400">2. ภาพเคลื่อนไหวจริงที่ได้จากกล้อง</div>
+            <div class="relative h-44 rounded-lg overflow-hidden bg-gradient-to-b from-sky-900 via-slate-900 to-zinc-950 border border-cinema-border">
+              <div id="demo6CamWorld" class="absolute inset-0 flex items-end justify-center pb-5 transition-transform duration-[1800ms] ease-in-out">
+                <!-- Background trees/buildings -->
+                <div class="absolute inset-x-0 bottom-0 h-10 bg-emerald-950/70"></div>
+                <div class="absolute left-6 bottom-10 w-8 h-16 bg-slate-700/60 rounded-t"></div>
+                <div class="absolute right-8 bottom-10 w-10 h-20 bg-slate-700/60 rounded-t"></div>
+                <!-- Actor -->
+                <div id="demo6Actor" class="relative z-10 text-4xl transition-transform duration-[1800ms] ease-in-out">🚶</div>
+              </div>
+              <div id="demo6StatusBadge" class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono text-cinema-gold">กดปุ่ม “จำลองภาพถ่ายจริง” เพื่อดูผล</div>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">จำง่ายๆ: <span class="text-sky-400 font-bold">ลูกศรในกรอบ</span> บอกให้นักแสดงขยับ ส่วน <span class="text-red-400 font-bold">ลูกศรนอกกรอบ</span> บอกให้ตากล้องเคลื่อนกล้อง</p>
+          </div>
+        </div>
+      `;
+
+      const outerMap = {
+        "static": "ลูกศรนอกกรอบ: (ไม่มี — ตั้งกล้องนิ่ง Static)",
+        "pan-right": "ลูกศรนอกกรอบ: ➡ แพนกล้องไปทางขวา (Pan Right)",
+        "zoom-in": "ลูกศรนอกกรอบ: ↘↙ ซูมเข้าหาตัวละคร (Zoom In)",
+        "zoom-out": "ลูกศรนอกกรอบ: ↖↗ ซูมออกกว้างขึ้น (Zoom Out)"
+      };
+      const innerMap = {
+        "stay": { label: "ลูกศรในกรอบ: ตัวละครอยู่นิ่ง", svg: `<circle cx="80" cy="45" r="5" fill="#2563eb"/>` },
+        "right": { label: "ลูกศรในกรอบ: ตัวละครเดินขวา", svg: `<line x1="66" y1="45" x2="104" y2="45" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/><polygon points="104,45 94,38 94,52" fill="#2563eb"/>` },
+        "left": { label: "ลูกศรในกรอบ: ตัวละครเดินซ้าย", svg: `<line x1="104" y1="45" x2="66" y2="45" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/><polygon points="66,45 76,38 76,52" fill="#2563eb"/>` },
+        "jump": { label: "ลูกศรในกรอบ: ตัวละครกระโดดขึ้น", svg: `<line x1="82" y1="62" x2="82" y2="24" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/><polygon points="82,24 75,34 89,34" fill="#2563eb"/>` }
+      };
+
+      function updateDiagram() {
+        document.getElementById("demo6OuterArrowBadge").textContent = outerMap[cameraMove];
+        document.getElementById("demo6InnerLabel").textContent = innerMap[subjectMove].label;
+        document.getElementById("demo6InnerArrowSvg").innerHTML = innerMap[subjectMove].svg;
+      }
+
+      function playMotionPreview() {
+        if (animTimeout) clearTimeout(animTimeout);
+        const world = document.getElementById("demo6CamWorld");
+        const actor = document.getElementById("demo6Actor");
+        const status = document.getElementById("demo6StatusBadge");
+        world.style.transition = "none";
+        actor.style.transition = "none";
+        world.style.transform = cameraMove === "zoom-out" ? "scale(1.45)" : "scale(1) translateX(0px)";
+        actor.style.transform = "translate(0px, 0px)";
+        status.textContent = "● กำลังถ่ายทำตาม Storyboard...";
+        playDemoNote(523.2, 0.1, "triangle", 0.05);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            world.style.transition = "transform 1.8s ease-in-out";
+            actor.style.transition = "transform 1.8s ease-in-out";
+            if (cameraMove === "pan-right") world.style.transform = "translateX(-42px) scale(1.08)";
+            else if (cameraMove === "zoom-in") world.style.transform = "scale(1.5)";
+            else if (cameraMove === "zoom-out") world.style.transform = "scale(1)";
+            else world.style.transform = "scale(1) translateX(0px)";
+
+            if (subjectMove === "right") actor.style.transform = "translateX(55px)";
+            else if (subjectMove === "left") actor.style.transform = "translateX(-55px)";
+            else if (subjectMove === "jump") actor.style.transform = "translateY(-36px)";
+            else actor.style.transform = "translate(0px, 0px)";
+          });
+        });
+
+        animTimeout = setTimeout(() => {
+          if (status) status.textContent = "✅ จบช็อต! กดอีกครั้งเพื่อดูซ้ำหรือลองเปลี่ยนลูกศร";
+        }, 1900);
+      }
+
+      document.getElementById("demo6SubjectSelect").addEventListener("change", (e) => { subjectMove = e.target.value; updateDiagram(); });
+      document.getElementById("demo6CameraSelect").addEventListener("change", (e) => { cameraMove = e.target.value; updateDiagram(); });
+      document.getElementById("demo6PlayBtn").addEventListener("click", playMotionPreview);
+      updateDiagram();
+      lessonDemoCleanupFns.push(() => { if (animTimeout) clearTimeout(animTimeout); });
     }
 
     // =========================================================================
