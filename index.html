@@ -270,6 +270,10 @@
                 <i data-lucide="bar-chart-3" class="w-4 h-4 text-cinema-gold"></i>
                 <span>ดูความคืบหน้าของฉัน</span>
               </button>
+              <button id="btnOpenCertFromHero" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cinema-surface hover:bg-cinema-border border border-cinema-gold/40 text-cinema-gold font-display font-medium text-sm transition">
+                <i data-lucide="award" class="w-4 h-4"></i>
+                <span>เกียรติบัตร &amp; เหรียญตรา</span>
+              </button>
             </div>
           </div>
 
@@ -342,6 +346,106 @@
 
         <!-- Mini-Game Stage -->
         <div id="miniGameStage" class="rounded-xl bg-cinema-bg border border-cinema-border p-5 sm:p-6"></div>
+      </div>
+
+      <!-- 2-Column Interactive Engagement Row: Idea Gacha + Classroom Leaderboard -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Short Film Idea Gacha -->
+        <div class="lg:col-span-7 rounded-2xl bg-cinema-surface border border-cinema-border p-5 sm:p-6 space-y-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-cinema-gold uppercase tracking-wider">
+                <i data-lucide="dices" class="w-4 h-4"></i>
+                <span>Short Film Idea Gacha</span>
+              </div>
+              <h2 class="text-xl font-display font-bold text-white mt-0.5">ตู้กาชาสุ่มไอเดียหนังสั้น</h2>
+              <p class="text-xs text-gray-400">คิดพล็อตไม่ออกใช่ไหม? กดสุ่มแนวหนัง สถานที่ ปมปัญหา และภารกิจมุมกล้องได้เลย!</p>
+            </div>
+            <button id="btnRollGacha" type="button" class="px-4 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg shadow-cinema-gold/20">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>สุ่มไอเดียหนังสั้น!</span>
+            </button>
+          </div>
+          <div id="gachaResultBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-cinema-bg border border-cinema-border p-3.5">
+              <div class="text-[11px] font-display text-cinema-gold">แนวหนัง (Genre)</div>
+              <div id="gachaGenre" class="font-display font-bold text-white text-sm mt-0.5">กดปุ่ม "สุ่มไอเดียหนังสั้น!"</div>
+            </div>
+            <div class="rounded-xl bg-cinema-bg border border-cinema-border p-3.5">
+              <div class="text-[11px] font-display text-cinema-gold">สถานที่ (Location)</div>
+              <div id="gachaLocation" class="font-display font-bold text-white text-sm mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl bg-cinema-bg border border-cinema-border p-3.5">
+              <div class="text-[11px] font-display text-cinema-gold">ปมปัญหา (Conflict)</div>
+              <div id="gachaConflict" class="font-display font-bold text-white text-sm mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl bg-cinema-bg border border-cinema-border p-3.5">
+              <div class="text-[11px] font-display text-emerald-400">กติกาบังคับผู้กำกับ (Challenge)</div>
+              <div id="gachaChallenge" class="font-display font-bold text-white text-sm mt-0.5">—</div>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button id="btnSendGachaToOutline" type="button" class="hidden px-4 py-2 rounded-xl bg-cinema-card hover:bg-cinema-border border border-cinema-gold/40 text-cinema-gold font-display font-semibold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>นำไอเดียนี้ไปร่าง Story Outline (EP.05) ทันที</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Top 5 Classroom Leaderboard -->
+        <div class="lg:col-span-5 rounded-2xl bg-cinema-surface border border-cinema-border p-5 sm:p-6 space-y-4 shadow-xl">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-cinema-gold uppercase tracking-wider">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+                <span>Top 5 Directors</span>
+              </div>
+              <h2 class="text-xl font-display font-bold text-white mt-0.5">กระดานผู้นำผู้กำกับ</h2>
+            </div>
+            <div class="flex items-center gap-1 bg-cinema-bg p-1 rounded-lg border border-cinema-border">
+              <button data-lb-mode="room" class="lb-tab-btn px-2.5 py-1 rounded-md bg-cinema-gold text-black font-display font-bold text-[11px]">ห้องของฉัน</button>
+              <button data-lb-mode="all" class="lb-tab-btn px-2.5 py-1 rounded-md text-gray-400 font-display text-[11px]">ทุกห้อง ม.3</button>
+            </div>
+          </div>
+          <div id="hubLeaderboardList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Achievement Badges Showcase -->
+      <div class="rounded-2xl bg-cinema-surface border border-cinema-border p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-cinema-gold uppercase tracking-wider">
+              <i data-lucide="medal" class="w-4 h-4"></i>
+              <span>Achievement Badges &amp; Certificate</span>
+            </div>
+            <h2 class="text-xl font-display font-bold text-white mt-0.5">เหรียญตราความสำเร็จและเกียรติบัตรผู้กำกับ</h2>
+          </div>
+          <button id="btnOpenCertModal" type="button" class="px-4 py-2 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs flex items-center gap-1.5 transition">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>ดูเกียรติบัตรของฉัน</span>
+          </button>
+        </div>
+        <div id="hubBadgesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+
+      <!-- Cinema Showcase Gallery -->
+      <div class="rounded-2xl bg-cinema-surface border border-cinema-border p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-cinema-gold uppercase tracking-wider">
+              <i data-lucide="clapperboard" class="w-4 h-4"></i>
+              <span>Cinema Showcase</span>
+            </div>
+            <h2 class="text-xl font-display font-bold text-white mt-0.5">โรงฉายตัวอย่างหนังสั้นและผลงานนักเรียน</h2>
+            <p class="text-xs text-gray-400">ศึกษาตัวอย่างจริงจากการเล่าเรื่อง มุมกล้อง และการตัดต่อ (คุณครูสามารถเพิ่มลิงก์ YouTube ผลงานนักเรียนได้)</p>
+          </div>
+          <button id="btnAddShowcaseVideo" type="button" class="px-3.5 py-2 rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border text-xs font-display text-cinema-gold flex items-center gap-1.5 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>เพิ่มลิงก์วิดีโอ YouTube</span>
+          </button>
+        </div>
+        <div id="cinemaShowcaseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
     </section>
 
@@ -619,6 +723,20 @@
             </div>
           </div>
 
+          <!-- Director Avatar Picker -->
+          <div>
+            <label class="block text-xs font-display text-gray-300 mb-1.5">เลือกอวาตาร์สายกองถ่ายของคุณ</label>
+            <div id="avatarPickerGrid" class="grid grid-cols-6 gap-1.5">
+              <button type="button" data-avatar="🎬" class="avatar-opt py-2 rounded-xl bg-cinema-gold/20 border-2 border-cinema-gold text-lg flex flex-col items-center justify-center transition" title="ผู้กำกับ"><span>🎬</span></button>
+              <button type="button" data-avatar="🎥" class="avatar-opt py-2 rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/50 text-lg flex flex-col items-center justify-center transition" title="ตากล้อง"><span>🎥</span></button>
+              <button type="button" data-avatar="✂️" class="avatar-opt py-2 rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/50 text-lg flex flex-col items-center justify-center transition" title="นักตัดต่อ"><span>✂️</span></button>
+              <button type="button" data-avatar="🎙️" class="avatar-opt py-2 rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/50 text-lg flex flex-col items-center justify-center transition" title="ฝ่ายเสียง"><span>🎙️</span></button>
+              <button type="button" data-avatar="🍿" class="avatar-opt py-2 rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/50 text-lg flex flex-col items-center justify-center transition" title="สายดูหนัง"><span>🍿</span></button>
+              <button type="button" data-avatar="⭐" class="avatar-opt py-2 rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/50 text-lg flex flex-col items-center justify-center transition" title="นักแสดง"><span>⭐</span></button>
+            </div>
+            <input type="hidden" id="inputStudentAvatar" value="🎬" />
+          </div>
+
           <!-- Resume Detection Box -->
           <div id="resumeDetectedBox" class="hidden rounded-xl bg-cinema-gold/10 border border-cinema-gold/40 p-3 text-xs space-y-1">
             <div class="font-display font-semibold text-cinema-gold flex items-center gap-1.5">
@@ -670,7 +788,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-gray-400">กรอกรหัสผ่านครูเพื่อดูสรุปรายห้อง รายบุคคล วิเคราะห์ข้อสอบ และ Log การใช้งาน <br/><span class="text-cinema-gold">(รหัสทดสอบเริ่มต้น: <code class="bg-cinema-bg px-1.5 py-0.5 rounded">teacher23282</code>)</span></p>
+      <p class="text-xs text-gray-400">กรอกรหัสผ่านครูผู้สอนเพื่อเข้าสู่ระบบหลังบ้าน ดูสรุปรายห้อง วิเคราะห์ข้อสอบ และ Log การใช้งาน</p>
       <form id="formTeacherLogin" class="space-y-4">
         <div>
           <label for="inputTeacherPassword" class="block text-xs font-display text-gray-300 mb-1">รหัสผ่านครู</label>
@@ -707,6 +825,70 @@
         <button id="btnResetGasUrl" class="px-3.5 py-2 rounded-lg bg-cinema-card hover:bg-cinema-border text-xs font-display text-gray-300">ใช้โหมดทดสอบ (Demo)</button>
         <button id="btnSaveGasUrl" class="px-4 py-2 rounded-lg bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs">บันทึกการเชื่อมต่อ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIGITAL CERTIFICATE ==================== -->
+  <div id="modalCertificate" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-cinema-surface border border-cinema-border shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-cinema-border flex items-center justify-between">
+        <div class="flex items-center gap-2 text-cinema-gold">
+          <i data-lucide="award" class="w-5 h-5"></i>
+          <h3 class="font-display font-bold text-white text-lg">เกียรติบัตรผู้กำกับหนังสั้น (Digital Certificate)</h3>
+        </div>
+        <button id="btnCloseCertificate" type="button" class="p-1.5 rounded-lg hover:bg-cinema-card text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="certificateModalBody" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SHOWCASE VIDEO PLAYER ==================== -->
+  <div id="modalVideoPlayer" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl rounded-2xl bg-cinema-surface border border-cinema-border shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-cinema-border flex items-center justify-between">
+        <h3 id="videoPlayerTitle" class="font-display font-bold text-white text-base truncate">โรงฉายตัวอย่าง</h3>
+        <button id="btnCloseVideoPlayer" type="button" class="p-1.5 rounded-lg hover:bg-cinema-card text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="videoPlayerBody" class="p-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD SHOWCASE VIDEO ==================== -->
+  <div id="modalAddVideo" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-cinema-surface border border-cinema-border shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-white text-lg flex items-center gap-2">
+          <i data-lucide="video" class="w-5 h-5 text-cinema-gold"></i>
+          <span>เพิ่มคลิปลงโรงฉายตัวอย่าง</span>
+        </h3>
+        <button id="btnCloseAddVideo" type="button" class="p-1 rounded-lg hover:bg-cinema-card text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formAddVideo" class="space-y-3">
+        <div>
+          <label for="inputVidTitle" class="block text-xs font-display text-gray-300 mb-1">ชื่อคลิป / ชื่อหนังสั้น</label>
+          <input id="inputVidTitle" type="text" required placeholder="เช่น หนังสั้น เพื่อน(ไม่)รัก — ม.3/1" class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white focus:border-cinema-gold focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputVidTag" class="block text-xs font-display text-gray-300 mb-1">หมวดหมู่</label>
+          <select id="inputVidTag" class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white">
+            <option value="หนังสั้นตัวอย่าง">หนังสั้นตัวอย่าง</option>
+            <option value="ผลงานนักเรียน ม.3">ผลงานนักเรียน ม.3</option>
+            <option value="เทคนิคมุมกล้อง">เทคนิคมุมกล้อง</option>
+            <option value="เทคนิคการตัดต่อ">เทคนิคการตัดต่อ</option>
+          </select>
+        </div>
+        <div>
+          <label for="inputVidUrl" class="block text-xs font-display text-gray-300 mb-1">ลิงก์ YouTube</label>
+          <input id="inputVidUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white focus:border-cinema-gold focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-sm transition">บันทึกลงโรงฉาย</button>
+      </form>
     </div>
   </div>
 
@@ -1335,6 +1517,7 @@
       const name = document.getElementById("inputStudentName").value.trim();
       const room = document.getElementById("selectStudentRoom").value;
       const number = Number(document.getElementById("inputStudentNumber").value);
+      const avatar = document.getElementById("inputStudentAvatar").value || "🎬";
       if (!name || !room || !number) return;
 
       const btn = document.getElementById("btnSubmitCheckIn");
@@ -1370,7 +1553,8 @@
         }
       }
 
-      appState.currentStudent = { room, number, name };
+      if (rec) rec.avatar = avatar;
+      appState.currentStudent = { room, number, name, avatar };
       saveAppState();
       recordUsageLog("CHECK_IN", resumed ? `กลับมาเรียนต่อ (EP.0${rec.lastEpisode})` : "ลงชื่อเข้าเรียนครั้งแรก");
 
@@ -1409,7 +1593,7 @@
         navStudentBtn.classList.remove("hidden");
         navStudentBtn.classList.add("inline-flex");
         btnSwitch.classList.remove("hidden");
-        document.getElementById("navStudentLabel").textContent = `${rec.room} • เลขที่ ${rec.number} ${rec.name}`;
+        document.getElementById("navStudentLabel").textContent = `${rec.avatar || appState.currentStudent.avatar || "🎬"} ${rec.room} • เลขที่ ${rec.number} ${rec.name}`;
         document.getElementById("hubRoomBadge").textContent = `${rec.room} • เลขที่ ${rec.number}`;
       }
 
@@ -1476,6 +1660,7 @@
       grid.querySelectorAll("[data-open-ep]").forEach(card => {
         card.addEventListener("click", () => openEpisode(Number(card.dataset.openEp)));
       });
+      renderEngagementHub();
       lucide.createIcons();
     }
 
@@ -2809,7 +2994,7 @@
         }
       } else {
         if (pw !== DEMO_TEACHER_PASSWORD) {
-          errBox.textContent = `รหัสผ่านไม่ถูกต้อง (รหัสโหมดทดสอบคือ ${DEMO_TEACHER_PASSWORD})`;
+          errBox.textContent = "รหัสผ่านครูไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
           errBox.classList.remove("hidden");
           return;
         }
@@ -3262,6 +3447,316 @@
       document.getElementById("mgSoundOnIcon").classList.toggle("hidden", miniGameMuted);
       document.getElementById("mgSoundOffIcon").classList.toggle("hidden", !miniGameMuted);
     });
+
+    // =========================================================================
+    // ENGAGEMENT SUITE: AVATAR, GACHA, LEADERBOARD, BADGES, CERTIFICATE, SHOWCASE
+    // =========================================================================
+    const STORAGE_KEY_SHOWCASE = "smm_m3_showcase_v1";
+    let leaderboardMode = "room";
+    let lastGachaIdea = null;
+
+    // 1) Avatar Picker inside Check-in Modal
+    document.querySelectorAll(".avatar-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const av = btn.dataset.avatar;
+        document.getElementById("inputStudentAvatar").value = av;
+        document.querySelectorAll(".avatar-opt").forEach(b => {
+          const active = b.dataset.avatar === av;
+          b.className = active
+            ? "avatar-opt py-2 rounded-xl bg-cinema-gold/20 border-2 border-cinema-gold text-lg flex flex-col items-center justify-center transition"
+            : "avatar-opt py-2 rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/50 text-lg flex flex-col items-center justify-center transition";
+        });
+      });
+    });
+
+    // 2) Short Film Idea Gacha
+    const GACHA_DATA = {
+      genres: ["ดราม่ามิตรภาพ (เช่น เพื่อน(ไม่)รัก)", "ตลกคอมเมดี้สายฮา", "สยองขวัญหักมุม", "สืบสวนสอบสวนลึกลับ", "ไซไฟแฟนตาซีย้อนเวลา", "สารคดีสร้างแรงบันดาลใจ"],
+      locations: ["ห้องคอมพิวเตอร์หลังเลิกเรียน", "ดาดฟ้าอาคารเรียนตอนเย็น", "โรงอาหารช่วงพักเที่ยง", "ห้องสมุดเก่าของโรงเรียน", "สนามกีฬาตอนฝนใกล้ตก", "หน้าเสาธงยามเช้า"],
+      conflicts: [
+        "พบแฟลชไดรฟ์ปริศนาที่มีไฟล์วิดีโอจากอนาคต",
+        "เพื่อนสนิทเข้าใจผิดกันก่อนวันส่งงานหนังสั้น",
+        "ข้อความลึกลับโผล่ในแชตกลุ่มห้อง ม.3 แบบไม่มีชื่อผู้ส่ง",
+        "ของสำคัญประจำห้องหายไปอย่างไร้ร่องรอยก่อนสอบ",
+        "ทีมถ่ายทำมีเวลาเหลือแค่ 24 ชั่วโมงก่อนวันฉายจริง",
+        "ตัวเอกต้องเลือกระหว่างความฝันของตัวเองกับความคาดหวังของเพื่อน"
+      ],
+      challenges: [
+        "ต้องมีฉาก Dutch Angle และเทคนิค J-Cut อย่างน้อย 1 จุด",
+        "ต้องเปิดเรื่องด้วย Extreme Long Shot และปิดเรื่องด้วย Close-Up",
+        "ต้องมีฉากสนทนาแบบ Over the Shoulder (OTS) คู่กับ L-Cut",
+        "ต้องมีช่วง Montage ประกอบเพลงความยาว 15 วินาที",
+        "ต้องใช้ High Angle สื่อความเศร้า และ Low Angle สื่อชัยชนะ"
+      ]
+    };
+
+    document.getElementById("btnRollGacha").addEventListener("click", () => {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      lastGachaIdea = {
+        genre: pick(GACHA_DATA.genres),
+        location: pick(GACHA_DATA.locations),
+        conflict: pick(GACHA_DATA.conflicts),
+        challenge: pick(GACHA_DATA.challenges)
+      };
+      document.getElementById("gachaGenre").textContent = lastGachaIdea.genre;
+      document.getElementById("gachaLocation").textContent = lastGachaIdea.location;
+      document.getElementById("gachaConflict").textContent = lastGachaIdea.conflict;
+      document.getElementById("gachaChallenge").textContent = lastGachaIdea.challenge;
+      document.getElementById("btnSendGachaToOutline").classList.remove("hidden");
+      playMiniGameTone("correct");
+      recordUsageLog("LAB_ACTIVITY", `สุ่มกาชาไอเดียหนังสั้น: ${lastGachaIdea.genre}`);
+    });
+
+    document.getElementById("btnSendGachaToOutline").addEventListener("click", () => {
+      if (!lastGachaIdea) return;
+      openEpisode(5, "lab");
+      setTimeout(() => {
+        const t = document.getElementById("olTitle");
+        const a1 = document.getElementById("olAct1");
+        const a2 = document.getElementById("olAct2");
+        if (t) t.value = `โปรเจกต์หนังสั้นแนว${lastGachaIdea.genre}`;
+        if (a1) a1.value = `สถานที่: ${lastGachaIdea.location}\nเหตุการณ์กระตุ้น: ${lastGachaIdea.conflict}`;
+        if (a2) a2.value = `ภารกิจมุมกล้อง/ตัดต่อที่ต้องใส่: ${lastGachaIdea.challenge}\nอุปสรรคที่เพิ่มขึ้น: ...`;
+        showToast("ส่งไอเดียจากตู้กาชาเข้าสู่หน้าสร้าง Story Outline แล้ว!", "success");
+      }, 100);
+    });
+
+    // 3) Top 5 Classroom Leaderboard
+    function renderHubLeaderboard() {
+      const wrap = document.getElementById("hubLeaderboardList");
+      if (!wrap) return;
+      const myRoom = appState.currentStudent ? appState.currentStudent.room : "ม.3/1";
+      let list = [...appState.students];
+      if (leaderboardMode === "room") list = list.filter(s => s.room === myRoom);
+      list.sort((a, b) => getTotalScore(b) - getTotalScore(a) || (b.completedEpisodes || []).length - (a.completedEpisodes || []).length);
+      const top5 = list.slice(0, 5);
+
+      if (top5.length === 0) {
+        wrap.innerHTML = `<div class="text-xs text-gray-400 text-center py-6">ยังไม่มีข้อมูลคะแนนในห้องนี้</div>`;
+        return;
+      }
+
+      const rankIcons = ["🥇", "🥈", "🥉", "4", "5"];
+      wrap.innerHTML = top5.map((s, idx) => {
+        const isMe = appState.currentStudent && s.room === appState.currentStudent.room && Number(s.number) === Number(appState.currentStudent.number);
+        return `
+          <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border ${isMe ? 'bg-cinema-gold/15 border-cinema-gold' : 'bg-cinema-bg border-cinema-border'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 text-center font-display font-bold text-sm text-cinema-gold">${rankIcons[idx]}</span>
+              <span class="text-base">${s.avatar || "🎬"}</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-display font-semibold text-white truncate">${s.name} ${isMe ? '<span class="text-cinema-gold">(คุณ)</span>' : ''}</div>
+                <div class="text-[11px] text-gray-400">${s.room} • เลขที่ ${s.number} • ผ่าน ${(s.completedEpisodes || []).length}/6 ตอน</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display font-bold text-sm text-cinema-gold">${getTotalScore(s)}<span class="text-[11px] text-gray-400">/30</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".lb-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        leaderboardMode = btn.dataset.lbMode;
+        document.querySelectorAll(".lb-tab-btn").forEach(b => {
+          const active = b.dataset.lbMode === leaderboardMode;
+          b.className = active
+            ? "lb-tab-btn px-2.5 py-1 rounded-md bg-cinema-gold text-black font-display font-bold text-[11px]"
+            : "lb-tab-btn px-2.5 py-1 rounded-md text-gray-400 font-display text-[11px]";
+        });
+        renderHubLeaderboard();
+      });
+    });
+
+    // 4) Achievement Badges & Digital Certificate
+    function computeStudentBadges(rec) {
+      const done = rec ? (rec.completedEpisodes || []) : [];
+      const sc = rec ? (rec.scores || {}) : {};
+      const mgBest = getMiniGameBestScores();
+      return [
+        { id: "start", icon: "🎬", title: "Clapperboard Starter", desc: "ลงชื่อเข้าเรียนครั้งแรก", unlocked: Boolean(rec) },
+        { id: "cam", icon: "🦅", title: "ตาเหยี่ยวมุมกล้อง", desc: "ควิซ EP.03 เต็ม 5/5", unlocked: Number(sc[3] || 0) >= 5 },
+        { id: "edit", icon: "✂️", title: "นักตัดต่อมือทอง", desc: "ควิซ EP.04 เต็ม 5/5", unlocked: Number(sc[4] || 0) >= 5 },
+        { id: "combo", icon: "⚡", title: "เจ้าแห่ง Combo", desc: "มินิเกมมุมกล้อง ≥ 150", unlocked: Number(mgBest.camera || 0) >= 150 },
+        { id: "story", icon: "📝", title: "นักออกแบบเรื่องราว", desc: "ผ่าน EP.05 และ EP.06", unlocked: done.includes(5) && done.includes(6) },
+        { id: "dir", icon: "🏆", title: "Short Movie Director", desc: "เรียนจบครบทั้ง 6 ตอน", unlocked: done.length >= 6 }
+      ];
+    }
+
+    function renderHubBadges() {
+      const grid = document.getElementById("hubBadgesGrid");
+      if (!grid) return;
+      const badges = computeStudentBadges(getCurrentStudentRecord());
+      grid.innerHTML = badges.map(b => `
+        <div class="rounded-xl p-3 border text-center space-y-1 transition ${b.unlocked ? 'bg-cinema-gold/10 border-cinema-gold/50' : 'bg-cinema-bg border-cinema-border opacity-55'}">
+          <div class="text-2xl ${b.unlocked ? '' : 'grayscale'}">${b.icon}</div>
+          <div class="font-display font-bold text-xs ${b.unlocked ? 'text-cinema-gold' : 'text-gray-400'}">${b.title}</div>
+          <div class="text-[11px] text-gray-400 leading-tight">${b.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    function openCertificateModal() {
+      const rec = getCurrentStudentRecord();
+      const doneCount = rec ? (rec.completedEpisodes || []).length : 0;
+      const unlocked = doneCount >= 6;
+      const totalScore = getTotalScore(rec);
+      const stuName = rec ? rec.name : "ชื่อ-นามสกุลนักเรียน";
+      const stuRoom = rec ? `${rec.room} เลขที่ ${rec.number}` : "ชั้นมัธยมศึกษาปีที่ 3";
+      const avatar = rec ? (rec.avatar || "🎬") : "🎬";
+      const dateStr = formatThaiNow().split(" ")[0];
+
+      const body = document.getElementById("certificateModalBody");
+      body.innerHTML = `
+        ${!unlocked ? `<div class="rounded-xl bg-amber-500/10 border border-cinema-gold/40 p-3 text-xs text-cinema-gold font-display">สถานะปัจจุบัน: เรียนจบแล้ว ${doneCount}/6 ตอน — ทำแบบทดสอบให้ครบทั้ง 6 ตอนเพื่อปลดล็อกเกียรติบัตรฉบับจริง (ด้านล่างคือตัวอย่าง)</div>` : ""}
+        <div id="certCardPreview" class="relative rounded-2xl border-4 border-cinema-gold bg-gradient-to-br from-zinc-900 via-black to-zinc-900 p-6 sm:p-8 text-center space-y-4 shadow-2xl">
+          <div class="text-xs font-display tracking-[0.25em] text-cinema-gold uppercase">Certificate of Achievement</div>
+          <div class="text-3xl">${avatar} 🏆</div>
+          <h4 class="text-xl sm:text-2xl font-display font-extrabold text-white">เกียรติบัตรผู้กำกับหนังสั้นรุ่นเยาว์</h4>
+          <p class="text-xs sm:text-sm text-gray-300">ขอมอบเกียรติบัตรฉบับนี้เพื่อแสดงว่า</p>
+          <div class="text-2xl sm:text-3xl font-display font-extrabold text-cinema-gold">${stuName}</div>
+          <div class="text-sm font-display text-gray-200">${stuRoom}</div>
+          <p class="text-xs sm:text-sm text-gray-300 max-w-md mx-auto">ได้ผ่านการเรียนรู้บทเรียนออนไลน์วิชา <strong>Short Movie Maker (ว23282)</strong> ครบทั้ง 6 หน่วยการเรียนรู้ ด้วยคะแนนแบบทดสอบสะสม <strong>${totalScore} / 30 คะแนน</strong></p>
+          <div class="pt-4 border-t border-cinema-gold/30 flex items-center justify-between text-xs text-gray-400 font-display">
+            <span>วันที่ออกเกียรติบัตร: ${dateStr}</span>
+            <span>รายวิชาคอมพิวเตอร์ ม.3 (ว23282)</span>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btnPrintCertNow" type="button" ${!unlocked ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark disabled:opacity-40 text-black font-display font-bold text-xs flex items-center gap-2 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>${unlocked ? 'พิมพ์ / บันทึกเกียรติบัตรเป็น PDF' : 'เรียนให้ครบ 6 ตอนเพื่อปลดล็อกการพิมพ์'}</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById("btnPrintCertNow").addEventListener("click", () => {
+        const printArea = document.getElementById("printArea");
+        printArea.classList.remove("hidden");
+        printArea.innerHTML = `
+          <div style="border:6px double #D9A41D;padding:36px;text-align:center;font-family:Prompt,Sarabun,sans-serif;">
+            <div style="font-size:13px;letter-spacing:3px;color:#B45309;font-weight:bold;">CERTIFICATE OF ACHIEVEMENT</div>
+            <h1 style="font-size:28px;margin:12px 0 8px;">เกียรติบัตรผู้กำกับหนังสั้นรุ่นเยาว์</h1>
+            <p style="font-size:15px;">ขอมอบเกียรติบัตรฉบับนี้เพื่อแสดงว่า</p>
+            <div style="font-size:30px;font-weight:bold;color:#B45309;margin:12px 0;">${stuName}</div>
+            <div style="font-size:16px;margin-bottom:14px;">${stuRoom}</div>
+            <p style="font-size:14px;">ได้ผ่านการเรียนรู้บทเรียนออนไลน์วิชา Short Movie Maker (ว23282) ครบทั้ง 6 หน่วยการเรียนรู้<br/>ด้วยคะแนนแบบทดสอบสะสม ${totalScore} / 30 คะแนน</p>
+            <div style="margin-top:32px;font-size:13px;color:#555;">วันที่ออกเกียรติบัตร: ${dateStr} • รายวิชาคอมพิวเตอร์ ชั้นมัธยมศึกษาปีที่ 3</div>
+          </div>
+        `;
+        recordUsageLog("LAB_ACTIVITY", `พิมพ์เกียรติบัตรผู้กำกับหนังสั้น (${totalScore}/30 คะแนน)`);
+        window.print();
+        setTimeout(() => printArea.classList.add("hidden"), 500);
+      });
+
+      document.getElementById("modalCertificate").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    document.getElementById("btnOpenCertFromHero").addEventListener("click", openCertificateModal);
+    document.getElementById("btnOpenCertModal").addEventListener("click", openCertificateModal);
+    document.getElementById("btnCloseCertificate").addEventListener("click", () => document.getElementById("modalCertificate").classList.add("hidden"));
+
+    // 5) Cinema Showcase Gallery
+    const DEFAULT_SHOWCASE_VIDEOS = [
+      { id: "v1", title: "หนังสั้นตัวอย่าง: เพื่อน(ไม่)รัก", tag: "หนังสั้นตัวอย่าง", desc: "ศึกษาการเปิดเรื่อง อารมณ์ และการเล่าเรื่องจากสไลด์บทเรียน", youtubeUrl: "" },
+      { id: "v2", title: "ตัวอย่าง 8+3 มุมกล้องในการถ่ายทำ", tag: "เทคนิคมุมกล้อง", desc: "เปรียบเทียบอารมณ์ภาพระหว่าง High Angle, Low Angle และ Dutch Angle", youtubeUrl: "" },
+      { id: "v3", title: "เทคนิคการตัดต่อ J-Cut & L-Cut", tag: "เทคนิคการตัดต่อ", desc: "ดูตัวอย่างการเชื่อมเสียงและภาพให้ลื่นไหลแบบมืออาชีพ", youtubeUrl: "" },
+      { id: "v4", title: "พื้นที่โชว์ผลงานหนังสั้น ม.3", tag: "ผลงานนักเรียน ม.3", desc: "กดปุ่ม 'เพิ่มลิงก์วิดีโอ YouTube' เพื่อนำผลงานของนักเรียนมาขึ้นฉาย", youtubeUrl: "" }
+    ];
+
+    function getShowcaseVideos() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_SHOWCASE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_SHOWCASE_VIDEOS;
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function renderCinemaShowcase() {
+      const grid = document.getElementById("cinemaShowcaseGrid");
+      if (!grid) return;
+      const videos = getShowcaseVideos();
+      grid.innerHTML = videos.map(v => {
+        const ytId = extractYouTubeId(v.youtubeUrl);
+        return `
+          <div data-play-vid="${v.id}" class="cursor-pointer group rounded-xl bg-cinema-bg border border-cinema-border hover:border-cinema-gold/60 overflow-hidden flex flex-col justify-between transition">
+            <div class="relative aspect-video bg-zinc-900 flex items-center justify-center overflow-hidden">
+              ${ytId ? `<img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${v.title}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition" />` : `<div class="text-center p-4 space-y-1"><div class="text-2xl">🎬</div><div class="text-[11px] font-display text-gray-400">พร้อมใส่ลิงก์ YouTube</div></div>`}
+              <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                <span class="w-11 h-11 rounded-full bg-cinema-gold text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                  <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                </span>
+              </div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 text-cinema-gold text-[10px] font-display font-bold">${v.tag}</span>
+            </div>
+            <div class="p-3.5 space-y-1">
+              <div class="font-display font-bold text-white text-sm line-clamp-1">${v.title}</div>
+              <div class="text-xs text-gray-400 line-clamp-2">${v.desc || "คลิกเพื่อเปิดรับชม"}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-play-vid]").forEach(card => {
+        card.addEventListener("click", () => {
+          const v = getShowcaseVideos().find(item => item.id === card.dataset.playVid);
+          if (!v) return;
+          const ytId = extractYouTubeId(v.youtubeUrl);
+          document.getElementById("videoPlayerTitle").textContent = v.title;
+          const body = document.getElementById("videoPlayerBody");
+          if (ytId) {
+            body.innerHTML = `<div class="aspect-video rounded-xl overflow-hidden bg-black"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${v.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+            recordUsageLog("LAB_ACTIVITY", `รับชมวิดีโอโรงฉาย: ${v.title}`);
+          } else {
+            body.innerHTML = `<div class="py-10 text-center space-y-3"><div class="text-3xl">🎥</div><div class="font-display font-bold text-white text-base">ยังไม่ได้ผูก URL YouTube สำหรับช่อง "${v.title}"</div><p class="text-xs text-gray-400">กดปุ่ม "เพิ่มลิงก์วิดีโอ YouTube" ที่หน้าหลักเพื่อนำลิงก์คลิปตัวอย่างหรือผลงานนักเรียนมาฉายในโรงนี้ได้เลยครับ</p></div>`;
+          }
+          document.getElementById("modalVideoPlayer").classList.remove("hidden");
+        });
+      });
+    }
+
+    document.getElementById("btnCloseVideoPlayer").addEventListener("click", () => {
+      document.getElementById("modalVideoPlayer").classList.add("hidden");
+      document.getElementById("videoPlayerBody").innerHTML = "";
+    });
+    document.getElementById("btnAddShowcaseVideo").addEventListener("click", () => document.getElementById("modalAddVideo").classList.remove("hidden"));
+    document.getElementById("btnCloseAddVideo").addEventListener("click", () => document.getElementById("modalAddVideo").classList.add("hidden"));
+    document.getElementById("formAddVideo").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("inputVidTitle").value.trim();
+      const tag = document.getElementById("inputVidTag").value;
+      const youtubeUrl = document.getElementById("inputVidUrl").value.trim();
+      if (!extractYouTubeId(youtubeUrl)) {
+        showToast("กรุณาวางลิงก์ YouTube ที่ถูกต้อง (เช่น youtube.com/watch?v=...)", "warn");
+        return;
+      }
+      const list = getShowcaseVideos();
+      list.unshift({ id: "vid_" + Date.now(), title, tag, desc: "เพิ่มเข้าโรงฉายโดยคุณครู", youtubeUrl });
+      safeSetStorage(STORAGE_KEY_SHOWCASE, JSON.stringify(list.slice(0, 8)));
+      document.getElementById("formAddVideo").reset();
+      document.getElementById("modalAddVideo").classList.add("hidden");
+      renderCinemaShowcase();
+      showToast(`เพิ่มคลิป "${title}" ลงโรงฉายเรียบร้อยแล้ว`, "success");
+      lucide.createIcons();
+    });
+
+    function renderEngagementHub() {
+      renderHubLeaderboard();
+      renderHubBadges();
+      renderCinemaShowcase();
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedTheme = safeGetStorage(STORAGE_KEY_THEME) || "dark";
