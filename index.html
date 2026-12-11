@@ -679,6 +679,46 @@
         </div>
       </div>
 
+      <!-- Section 3.5: Submitted Film Crew Plans -->
+      <div class="bg-cinema-surface border border-cinema-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-display font-bold text-white flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-emerald-400"></i>
+              <span>รายชื่อทีมกองถ่ายที่นักเรียนบันทึกไว้ (Film Crew Plans)</span>
+            </h2>
+            <p class="text-xs text-gray-400">ดึงข้อมูลจากแท็บ Crew_Plans ใน Google Sheets — ดูรายชื่อสมาชิกแต่ละตำแหน่งและความพร้อมก่อนออกกอง</p>
+          </div>
+          <select id="crewRoomFilter" class="bg-cinema-bg border border-cinema-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cinema-gold focus:outline-none">
+            <option value="ALL">ทุกห้อง</option>
+            <option value="ม.3/1">ม.3/1</option>
+            <option value="ม.3/2">ม.3/2</option>
+            <option value="ม.3/3">ม.3/3</option>
+            <option value="ม.3/4">ม.3/4</option>
+            <option value="ม.3/5">ม.3/5</option>
+            <option value="ม.3/6">ม.3/6</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto custom-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-cinema-surface z-10">
+              <tr class="border-b border-cinema-border text-xs font-display text-gray-400 uppercase">
+                <th class="py-2.5 px-3">ห้อง</th>
+                <th class="py-2.5 px-3">กลุ่ม / โปรเจกต์</th>
+                <th class="py-2.5 px-3">ผู้กำกับ</th>
+                <th class="py-2.5 px-3">เขียนบท</th>
+                <th class="py-2.5 px-3">ตากล้อง</th>
+                <th class="py-2.5 px-3">ตัดต่อ/เสียง</th>
+                <th class="py-2.5 px-3">นักแสดง</th>
+                <th class="py-2.5 px-3">ความพร้อม</th>
+                <th class="py-2.5 px-3">อัปเดตล่าสุด</th>
+              </tr>
+            </thead>
+            <tbody id="teacherCrewTableBody" class="divide-y divide-cinema-border/50"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Section 4 (BOTTOM): Student Usage Activity Log -->
       <div class="bg-cinema-surface border border-cinema-border rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -705,6 +745,7 @@
               <option value="OPEN_EP">เปิดบทเรียน</option>
               <option value="SUBMIT_QUIZ">ส่งแบบทดสอบ</option>
               <option value="LAB_ACTIVITY">ทำกิจกรรมแล็บ/ส่งงาน</option>
+              <option value="SAVE_CREW_PLAN">บันทึกทีมกองถ่าย</option>
             </select>
           </div>
         </div>
@@ -1032,7 +1073,15 @@
           <div id="crewChecklistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-cinema-border">
+        <div id="crewSyncStatus" class="rounded-xl bg-cinema-bg border border-cinema-border px-3.5 py-2 text-xs text-gray-300 flex items-center justify-between gap-2">
+          <span>ยังไม่ได้บันทึกลงฐานข้อมูล — กรอกรายชื่อสมาชิกแล้วกด “บันทึกรายชื่อทีมลงระบบ”</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-cinema-border">
+          <button id="btnSaveCrewPlan" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-display font-bold text-xs flex items-center gap-2 transition">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>บันทึกรายชื่อทีมลงระบบ (Database)</span>
+          </button>
           <button id="btnPrintCrewPlan" type="button" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs flex items-center gap-2 transition">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>พิมพ์ใบแผนกองถ่ายส่งครู</span>
@@ -1753,6 +1802,9 @@
         rec.lastEpisode = rs.lastEpisode || 1;
         rec.lastActive = formatThaiNow().slice(0, 16);
         resumed = rec.completedEpisodes.length > 0 || rec.lastEpisode > 1;
+        if (remoteRes.crewPlan) {
+          saveLocalCrewPlan(room, number, remoteRes.crewPlan);
+        }
       } else {
         if (!rec) {
           rec = { room, number, name, completedEpisodes: [], openedEpisodes: [1], scores: {}, lastEpisode: 1, lastActive: formatThaiNow().slice(0, 16) };
@@ -3818,7 +3870,8 @@
           liveTeacherData = {
             students: res.students || [],
             quizStats: res.quizStats || {},
-            logs: res.logs || []
+            logs: res.logs || [],
+            crewPlans: res.crewPlans || []
           };
           document.getElementById("teacherDataSourceNote").textContent = "เชื่อมต่อข้อมูลจริงจาก Google Sheets แล้ว";
           renderTeacherDashboard();
@@ -3837,7 +3890,8 @@
       return liveTeacherData || {
         students: appState.students,
         quizStats: appState.quizStats,
-        logs: appState.logs
+        logs: appState.logs,
+        crewPlans: getAllLocalCrewPlans()
       };
     }
 
@@ -3888,6 +3942,7 @@
       renderTeacherStudentTable();
       renderEpisodeAnalyticsChart();
       renderItemAnalysis();
+      renderTeacherCrewPlans();
       renderTeacherLogs();
       lucide.createIcons();
     }
@@ -5045,9 +5100,49 @@
       "ซักซ้อมคิวนักแสดงและลำดับซีนครบถ้วน"
     ];
 
+    const STORAGE_KEY_CREW_PLANS = "smm_crew_plans_v1";
+    let currentCrewChecklist = [];
+
+    function getCrewStorageMap() {
+      try { return JSON.parse(safeGetStorage(STORAGE_KEY_CREW_PLANS) || "{}"); } catch (e) { return {}; }
+    }
+
+    function saveLocalCrewPlan(room, number, plan) {
+      const map = getCrewStorageMap();
+      map[`${room}__${Number(number)}`] = plan;
+      safeSetStorage(STORAGE_KEY_CREW_PLANS, JSON.stringify(map));
+    }
+
+    function getLocalCrewPlan(room, number) {
+      const map = getCrewStorageMap();
+      return map[`${room}__${Number(number)}`] || null;
+    }
+
+    function getAllLocalCrewPlans() {
+      return Object.values(getCrewStorageMap());
+    }
+
+    function populateCrewModalFields(plan) {
+      document.getElementById("crewGroupName").value = plan?.groupName || "";
+      document.getElementById("crewDir").value = plan?.director || "";
+      document.getElementById("crewScript").value = plan?.scriptWriter || "";
+      document.getElementById("crewCam").value = plan?.camera || "";
+      document.getElementById("crewEdit").value = plan?.editorSound || "";
+      document.getElementById("crewCast").value = plan?.cast || "";
+      currentCrewChecklist = Array.isArray(plan?.checklist) ? [...plan.checklist] : [];
+      renderCrewChecklist();
+      const statusEl = document.getElementById("crewSyncStatus");
+      if (statusEl) {
+        if (plan && plan.updatedAt) {
+          statusEl.innerHTML = `<span class="text-emerald-400 font-display font-semibold">✅ โหลดข้อมูลทีมที่บันทึกไว้แล้ว</span><span class="text-[11px] font-mono text-gray-400">อัปเดตล่าสุด: ${plan.updatedAt}</span>`;
+        } else {
+          statusEl.innerHTML = `<span>ยังไม่ได้บันทึกลงฐานข้อมูล — กรอกรายชื่อสมาชิกแล้วกด “บันทึกรายชื่อทีมลงระบบ”</span>`;
+        }
+      }
+    }
+
     function renderCrewChecklist() {
-      let checked = [];
-      try { checked = JSON.parse(safeGetStorage(STORAGE_KEY_CHECKLIST) || "[]"); } catch (e) { checked = []; }
+      const checked = currentCrewChecklist;
       const wrap = document.getElementById("crewChecklistItems");
       wrap.innerHTML = CREW_CHECKLIST_DATA.map((label, idx) => {
         const isChecked = checked.includes(idx);
@@ -5064,21 +5159,122 @@
       wrap.querySelectorAll("[data-chk-idx]").forEach(cb => {
         cb.addEventListener("change", () => {
           const i = Number(cb.dataset.chkIdx);
-          let list = [];
-          try { list = JSON.parse(safeGetStorage(STORAGE_KEY_CHECKLIST) || "[]"); } catch (e) { list = []; }
-          if (cb.checked && !list.includes(i)) list.push(i);
-          else if (!cb.checked) list = list.filter(x => x !== i);
-          safeSetStorage(STORAGE_KEY_CHECKLIST, JSON.stringify(list));
+          if (cb.checked && !currentCrewChecklist.includes(i)) currentCrewChecklist.push(i);
+          else if (!cb.checked) currentCrewChecklist = currentCrewChecklist.filter(x => x !== i);
+          safeSetStorage(STORAGE_KEY_CHECKLIST, JSON.stringify(currentCrewChecklist));
           renderCrewChecklist();
         });
       });
     }
 
-    document.getElementById("btnOpenCrewChecklist").addEventListener("click", () => {
-      renderCrewChecklist();
+    function renderTeacherCrewPlans() {
+      const tbody = document.getElementById("teacherCrewTableBody");
+      if (!tbody) return;
+      const ds = getActiveTeacherDataset();
+      const filterRoom = document.getElementById("crewRoomFilter")?.value || "ALL";
+      const list = (ds.crewPlans || []).filter(c => filterRoom === "ALL" || c.room === filterRoom);
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-gray-400 text-xs">ยังไม่มีกลุ่มที่บันทึกรายชื่อทีมกองถ่ายเข้ามา</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => `
+        <tr class="hover:bg-cinema-card/40 transition">
+          <td class="py-2.5 px-3 font-display font-bold text-cinema-gold whitespace-nowrap">${c.room || "-"}</td>
+          <td class="py-2.5 px-3 font-display font-semibold text-white">${c.groupName || "-"}<div class="text-[11px] text-gray-400 font-normal">ส่งโดย: ${c.submittedBy || "-"} (เลขที่ ${c.number || "-"})</div></td>
+          <td class="py-2.5 px-3 text-gray-200">${c.director || "-"}</td>
+          <td class="py-2.5 px-3 text-gray-200">${c.scriptWriter || "-"}</td>
+          <td class="py-2.5 px-3 text-gray-200">${c.camera || "-"}</td>
+          <td class="py-2.5 px-3 text-gray-200">${c.editorSound || "-"}</td>
+          <td class="py-2.5 px-3 text-gray-200">${c.cast || "-"}</td>
+          <td class="py-2.5 px-3 font-mono font-bold ${Number(c.readinessPct) >= 75 ? 'text-emerald-400' : 'text-cinema-gold'}">${Number(c.readinessPct) || 0}%</td>
+          <td class="py-2.5 px-3 text-xs text-gray-400 whitespace-nowrap">${c.updatedAt || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    const crewRoomFilterEl = document.getElementById("crewRoomFilter");
+    if (crewRoomFilterEl) crewRoomFilterEl.addEventListener("change", renderTeacherCrewPlans);
+
+    document.getElementById("btnOpenCrewChecklist").addEventListener("click", async () => {
+      const stu = appState.currentStudent;
+      let saved = stu ? getLocalCrewPlan(stu.room, stu.number) : null;
+      if (!saved) {
+        let fallbackChk = [];
+        try { fallbackChk = JSON.parse(safeGetStorage(STORAGE_KEY_CHECKLIST) || "[]"); } catch (e) {}
+        populateCrewModalFields({ checklist: fallbackChk });
+      } else {
+        populateCrewModalFields(saved);
+      }
       document.getElementById("modalCrewChecklist").classList.remove("hidden");
       lucide.createIcons();
+
+      // Sync latest crew plan from Google Sheets if connected
+      if (stu && getGasUrl()) {
+        const remote = await sendToGas({ action: "getCrewPlan", room: stu.room, number: stu.number });
+        if (remote && remote.ok && remote.crewPlan) {
+          saveLocalCrewPlan(stu.room, stu.number, remote.crewPlan);
+          populateCrewModalFields(remote.crewPlan);
+        }
+      }
     });
+
+    document.getElementById("btnSaveCrewPlan").addEventListener("click", async () => {
+      const stu = appState.currentStudent;
+      if (!stu) {
+        showToast("กรุณาลงชื่อเข้าเรียนก่อนบันทึกรายชื่อทีมครับ", "error");
+        return;
+      }
+      const groupName = document.getElementById("crewGroupName").value.trim();
+      const director = document.getElementById("crewDir").value.trim();
+      const scriptWriter = document.getElementById("crewScript").value.trim();
+      const camera = document.getElementById("crewCam").value.trim();
+      const editorSound = document.getElementById("crewEdit").value.trim();
+      const cast = document.getElementById("crewCast").value.trim();
+
+      if (!groupName && !director && !scriptWriter && !camera && !editorSound && !cast) {
+        showToast("กรุณากรอกชื่อกลุ่มหรือรายชื่อสมาชิกอย่างน้อย 1 ช่องครับ", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnSaveCrewPlan");
+      btn.disabled = true;
+      btn.innerHTML = `<span>กำลังบันทึกลงฐานข้อมูล...</span>`;
+
+      const pct = Math.round((currentCrewChecklist.length / CREW_CHECKLIST_DATA.length) * 100);
+      const localPlan = {
+        room: stu.room,
+        number: stu.number,
+        submittedBy: stu.name,
+        groupName: groupName || `ทีมของ ${stu.name}`,
+        director, scriptWriter, camera, editorSound, cast,
+        checklist: [...currentCrewChecklist],
+        readinessPct: pct,
+        updatedAt: formatThaiNow()
+      };
+
+      saveLocalCrewPlan(stu.room, stu.number, localPlan);
+      const remoteRes = await sendToGas({ action: "saveCrewPlan", ...localPlan });
+      const statusEl = document.getElementById("crewSyncStatus");
+
+      if (remoteRes && remoteRes.ok && remoteRes.crewPlan) {
+        saveLocalCrewPlan(stu.room, stu.number, remoteRes.crewPlan);
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-emerald-400 font-display font-semibold">✅ บันทึกลง Google Sheets เรียบร้อยแล้ว!</span><span class="text-[11px] font-mono text-gray-400">${remoteRes.crewPlan.updatedAt}</span>`;
+        }
+        showToast("บันทึกรายชื่อทีมกองถ่ายลงฐานข้อมูลเรียบร้อย!", "success");
+      } else {
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-cinema-gold font-display font-semibold">💾 บันทึกในเครื่องนี้แล้ว (รอเชื่อมต่อ Google Sheets)</span><span class="text-[11px] font-mono text-gray-400">${localPlan.updatedAt}</span>`;
+        }
+        showToast("บันทึกรายชื่อทีมเรียบร้อย (หากอัปเดตสคริปต์แล้วจะซิงก์ลง Google Sheets อัตโนมัติ)", "success");
+      }
+
+      recordUsageLog("SAVE_CREW_PLAN", `บันทึกทีมกองถ่าย: ${localPlan.groupName} (ความพร้อม ${pct}%)`);
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="database" class="w-4 h-4"></i><span>บันทึกรายชื่อทีมลงระบบ (Database)</span>`;
+      lucide.createIcons();
+    });
+
     document.getElementById("btnCloseCrewChecklist").addEventListener("click", () => document.getElementById("modalCrewChecklist").classList.add("hidden"));
     document.getElementById("btnPrintCrewPlan").addEventListener("click", () => {
       const grp = document.getElementById("crewGroupName").value.trim() || "กลุ่มหนังสั้น ม.3";
