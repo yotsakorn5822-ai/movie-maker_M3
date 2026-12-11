@@ -447,6 +447,43 @@
         </div>
         <div id="cinemaShowcaseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
+
+      <!-- Production Toolkit for Shooting Day (Clapperboard, Crew Checklist, Glossary) -->
+      <div class="rounded-2xl bg-cinema-surface border border-cinema-border p-5 sm:p-6 space-y-4 shadow-xl">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-cinema-gold uppercase tracking-wider">
+            <i data-lucide="briefcase" class="w-4 h-4"></i>
+            <span>Production Toolkit • เครื่องมือออกกองถ่ายจริง</span>
+          </div>
+          <h2 class="text-xl font-display font-bold text-white mt-0.5">เครื่องมือผู้ช่วยกองถ่ายหนังสั้น ม.3</h2>
+          <p class="text-xs text-gray-400">เปิดใช้งานได้ทั้งในห้องคอมฯ และบนมือถือเวลาออกไปถ่ายทำหนังสั้นจริงในโรงเรียน</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button id="btnOpenClapperboard" type="button" class="text-left group rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border hover:border-cinema-gold p-4 space-y-2 transition">
+            <div class="w-10 h-10 rounded-xl bg-cinema-gold/15 border border-cinema-gold/30 text-cinema-gold flex items-center justify-center group-hover:bg-cinema-gold group-hover:text-black transition">
+              <i data-lucide="clapperboard" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display font-bold text-white text-base">สเลทกองถ่ายดิจิทัล</div>
+            <p class="text-xs text-gray-400">กรอก Scene / Take แล้วแตะตบสเลทพร้อมเสียงแคลปและแฟลชซิงก์ภาพกับเสียง</p>
+          </button>
+
+          <button id="btnOpenCrewChecklist" type="button" class="text-left group rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border hover:border-cinema-gold p-4 space-y-2 transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-black transition">
+              <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display font-bold text-white text-base">จัดทีมกองถ่าย &amp; เช็กลิสต์</div>
+            <p class="text-xs text-gray-400">แบ่งหน้าที่สมาชิกกลุ่มและติ๊กเช็กลิสต์ก่อนออกกอง พร้อมสั่งพิมพ์ส่งครู</p>
+          </button>
+
+          <button id="btnOpenGlossary" type="button" class="text-left group rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border hover:border-cinema-gold p-4 space-y-2 transition">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:bg-sky-400 group-hover:text-black transition">
+              <i data-lucide="book-a" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display font-bold text-white text-base">พจนานุกรมศัพท์กองถ่าย</div>
+            <p class="text-xs text-gray-400">ค้นหาศัพท์เทคนิคครบทั้ง 6 บท พร้อมปุ่มกดฟังเสียงอ่านภาษาอังกฤษ</p>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== EPISODE LESSON VIEW ==================== -->
@@ -464,6 +501,10 @@
         <div class="flex items-center gap-2">
           <button id="btnPrevEp" class="px-3 py-1.5 rounded-lg bg-cinema-card hover:bg-cinema-border border border-cinema-border text-xs font-display text-gray-200 disabled:opacity-40 transition">ตอนก่อนหน้า</button>
           <button id="btnNextEp" class="px-3 py-1.5 rounded-lg bg-cinema-card hover:bg-cinema-border border border-cinema-border text-xs font-display text-gray-200 disabled:opacity-40 transition">ตอนถัดไป</button>
+          <button id="btnOpenPresentation" type="button" class="px-3 py-1.5 rounded-lg bg-cinema-gold/15 hover:bg-cinema-gold hover:text-black border border-cinema-gold/40 text-cinema-gold text-xs font-display font-semibold flex items-center gap-1.5 transition" title="โหมดฉายสอนหน้าห้องแบบเต็มจอ">
+            <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">โหมดฉายสอน</span>
+          </button>
         </div>
       </div>
 
@@ -889,6 +930,176 @@
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-sm transition">บันทึกลงโรงฉาย</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIGITAL CLAPPERBOARD ==================== -->
+  <div id="modalClapperboard" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="clapperFlashOverlay" class="hidden fixed inset-0 z-[60] bg-white pointer-events-none"></div>
+    <div class="w-full max-w-xl rounded-2xl bg-zinc-950 border-2 border-cinema-gold shadow-2xl overflow-hidden">
+      <div id="clapperHingeBar" class="h-10 clapper-stripes border-b-2 border-black transition-transform duration-100 origin-left"></div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-mono text-cinema-gold flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span id="clapperTimecode">00:00:00:00</span>
+            <span class="text-gray-400">• 24 FPS</span>
+          </div>
+          <button id="btnCloseClapperboard" type="button" class="p-1.5 rounded-lg hover:bg-zinc-800 text-gray-400 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="clapProd" class="block text-[11px] font-mono uppercase text-gray-400 mb-1">PRODUCTION (ชื่อเรื่อง)</label>
+            <input id="clapProd" type="text" value="เพื่อน(ไม่)รัก — ม.3" class="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-2 font-display font-bold text-white text-base focus:border-cinema-gold focus:outline-none" />
+          </div>
+          <div>
+            <label for="clapScene" class="block text-[11px] font-mono uppercase text-gray-400 mb-1">SCENE (ซีนที่)</label>
+            <input id="clapScene" type="text" value="01" class="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-2 font-mono font-bold text-cinema-gold text-xl text-center focus:border-cinema-gold focus:outline-none" />
+          </div>
+          <div>
+            <label for="clapTake" class="block text-[11px] font-mono uppercase text-gray-400 mb-1">TAKE (เทคที่)</label>
+            <div class="flex gap-1.5">
+              <input id="clapTake" type="number" min="1" value="1" class="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-2 font-mono font-bold text-cinema-gold text-xl text-center focus:border-cinema-gold focus:outline-none" />
+              <button id="btnClapTakePlus" type="button" class="px-3 rounded-lg bg-zinc-800 hover:bg-cinema-gold hover:text-black font-mono font-bold text-white transition">+1</button>
+            </div>
+          </div>
+          <div>
+            <label for="clapDirector" class="block text-[11px] font-mono uppercase text-gray-400 mb-1">DIRECTOR (ผู้กำกับ)</label>
+            <input id="clapDirector" type="text" placeholder="ชื่อผู้กำกับ" class="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-1.5 text-sm text-white focus:border-cinema-gold focus:outline-none" />
+          </div>
+          <div>
+            <label for="clapCamera" class="block text-[11px] font-mono uppercase text-gray-400 mb-1">CAMERA (ตากล้อง)</label>
+            <input id="clapCamera" type="text" placeholder="ชื่อตากล้อง" class="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-1.5 text-sm text-white focus:border-cinema-gold focus:outline-none" />
+          </div>
+        </div>
+
+        <button id="btnDoClap" type="button" class="w-full py-4 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark active:scale-[0.98] text-black font-display font-extrabold text-lg flex items-center justify-center gap-2 transition shadow-lg shadow-cinema-gold/25">
+          <i data-lucide="clapperboard" class="w-6 h-6"></i>
+          <span>ACTION! แตะเพื่อตบสเลท (CLAP)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREW & SHOOTING CHECKLIST ==================== -->
+  <div id="modalCrewChecklist" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-cinema-surface border border-cinema-border shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-cinema-border flex items-center justify-between">
+        <div class="flex items-center gap-2 text-emerald-400">
+          <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          <h3 class="font-display font-bold text-white text-lg">จัดทีมกองถ่าย &amp; เช็กลิสต์ก่อนออกกอง</h3>
+        </div>
+        <button id="btnCloseCrewChecklist" type="button" class="p-1.5 rounded-lg hover:bg-cinema-card text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scroll">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="crewGroupName" class="block text-xs font-display text-cinema-gold mb-1">ชื่อกลุ่ม / ชื่อโปรเจกต์หนังสั้น</label>
+            <input id="crewGroupName" type="text" placeholder="เช่น กลุ่ม 3 ห้อง ม.3/1 — เรื่อง เพื่อน(ไม่)รัก" class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white focus:border-cinema-gold focus:outline-none" />
+          </div>
+          <div>
+            <label for="crewDir" class="block text-xs font-display text-gray-300 mb-1">ผู้กำกับ (Director)</label>
+            <input id="crewDir" type="text" placeholder="ชื่อสมาชิก..." class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label for="crewScript" class="block text-xs font-display text-gray-300 mb-1">คนเขียนบท / Storyboard</label>
+            <input id="crewScript" type="text" placeholder="ชื่อสมาชิก..." class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label for="crewCam" class="block text-xs font-display text-gray-300 mb-1">ตากล้อง (Cinematographer)</label>
+            <input id="crewCam" type="text" placeholder="ชื่อสมาชิก..." class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label for="crewEdit" class="block text-xs font-display text-gray-300 mb-1">ตัดต่อและเสียง (Editor &amp; Sound)</label>
+            <input id="crewEdit" type="text" placeholder="ชื่อสมาชิก..." class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="crewCast" class="block text-xs font-display text-gray-300 mb-1">นักแสดงหลัก (Cast)</label>
+            <input id="crewCast" type="text" placeholder="รายชื่อนักแสดงในกลุ่ม..." class="w-full rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-display font-bold text-white text-sm">เช็กลิสต์เตรียมความพร้อมก่อนออกกอง (Pre-Production)</h4>
+            <span id="crewChecklistPct" class="text-xs font-display font-bold text-cinema-gold">0 / 8 รายการ (0%)</span>
+          </div>
+          <div id="crewChecklistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-cinema-border">
+          <button id="btnPrintCrewPlan" type="button" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs flex items-center gap-2 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>พิมพ์ใบแผนกองถ่ายส่งครู</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INTERACTIVE FILM GLOSSARY ==================== -->
+  <div id="modalGlossary" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-cinema-surface border border-cinema-border shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-cinema-border flex items-center justify-between">
+        <div class="flex items-center gap-2 text-sky-400">
+          <i data-lucide="book-a" class="w-5 h-5"></i>
+          <h3 class="font-display font-bold text-white text-lg">พจนานุกรมศัพท์กองถ่าย (พร้อมเสียงอ่านภาษาอังกฤษ)</h3>
+        </div>
+        <button id="btnCloseGlossary" type="button" class="p-1.5 rounded-lg hover:bg-cinema-card text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <input id="inputGlossarySearch" type="text" placeholder="ค้นหาคำศัพท์ไทย หรือ อังกฤษ (เช่น J-Cut, Dutch, Bitmap)..." class="flex-1 min-w-[200px] rounded-xl bg-cinema-bg border border-cinema-border px-3.5 py-2 text-sm text-white focus:border-cinema-gold focus:outline-none" />
+          <select id="selectGlossaryEp" class="rounded-xl bg-cinema-bg border border-cinema-border px-3 py-2 text-xs text-white">
+            <option value="ALL">ทุกบทเรียน</option>
+            <option value="EP.01">EP.01 มัลติมีเดีย</option>
+            <option value="EP.02">EP.02 Storytelling</option>
+            <option value="EP.03">EP.03 มุมกล้อง</option>
+            <option value="EP.04">EP.04 การตัดต่อ</option>
+            <option value="EP.05">EP.05 Story Outline</option>
+            <option value="EP.06">EP.06 Storyboard</option>
+          </select>
+        </div>
+        <div id="glossaryList" class="space-y-2.5 max-h-[60vh] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TEACHER PRESENTATION MODE ==================== -->
+  <div id="modalPresentation" class="hidden fixed inset-0 z-50 bg-cinema-bg flex flex-col justify-between p-6 sm:p-10">
+    <div class="flex items-center justify-between border-b border-cinema-border pb-4">
+      <div class="flex items-center gap-3">
+        <span id="presEpCode" class="px-3 py-1 rounded-lg bg-cinema-gold text-black font-display font-extrabold text-sm">EP.01</span>
+        <span id="presEpTitle" class="font-display font-bold text-white text-lg sm:text-xl"></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btnPresGoLab" type="button" class="px-3.5 py-1.5 rounded-lg bg-cinema-card hover:bg-cinema-gold hover:text-black border border-cinema-gold/40 text-cinema-gold text-xs font-display font-semibold transition">เปิด Interactive Lab</button>
+        <span id="presSlideCounter" class="font-mono text-sm text-cinema-gold font-bold">1 / 1</span>
+        <button id="btnClosePresentation" type="button" class="p-2 rounded-lg bg-cinema-surface hover:bg-red-500/20 border border-cinema-border text-gray-300 hover:text-red-300 transition" title="ออกจากโหมดฉายสอน (Esc)">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="presSlideStage" class="flex-1 flex items-center justify-center py-6 overflow-y-auto custom-scroll"></div>
+
+    <div class="flex items-center justify-between border-t border-cinema-border pt-4">
+      <button id="btnPresPrev" type="button" class="px-5 py-2.5 rounded-xl bg-cinema-surface hover:bg-cinema-card border border-cinema-border text-white font-display font-semibold text-sm flex items-center gap-2 disabled:opacity-35 transition">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        <span>สไลด์ก่อนหน้า</span>
+      </button>
+      <span class="text-xs text-gray-500 font-display hidden sm:inline">ใช้ปุ่มลูกศรซ้าย / ขวา บนคีย์บอร์ดเพื่อเลื่อนสไลด์ได้</span>
+      <button id="btnPresNext" type="button" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-sm flex items-center gap-2 disabled:opacity-35 transition">
+        <span>สไลด์ถัดไป</span>
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
     </div>
   </div>
 
@@ -3701,13 +3912,25 @@
               </div>
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 text-cinema-gold text-[10px] font-display font-bold">${v.tag}</span>
             </div>
-            <div class="p-3.5 space-y-1">
-              <div class="font-display font-bold text-white text-sm line-clamp-1">${v.title}</div>
-              <div class="text-xs text-gray-400 line-clamp-2">${v.desc || "คลิกเพื่อเปิดรับชม"}</div>
+            <div class="p-3.5 space-y-2">
+              <div>
+                <div class="font-display font-bold text-white text-sm line-clamp-1">${v.title}</div>
+                <div class="text-xs text-gray-400 line-clamp-2">${v.desc || "คลิกเพื่อเปิดรับชม"}</div>
+              </div>
+              <div class="pt-2 border-t border-cinema-border/60 flex items-center justify-between gap-1">
+                ${renderFestivalVoteButtons(v.id)}
+              </div>
             </div>
           </div>
         `;
       }).join("");
+
+      grid.querySelectorAll("[data-vote-vid]").forEach(btn => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          castFestivalVote(btn.dataset.voteVid, btn.dataset.voteCat);
+        });
+      });
 
       grid.querySelectorAll("[data-play-vid]").forEach(card => {
         card.addEventListener("click", () => {
@@ -3750,6 +3973,395 @@
       renderCinemaShowcase();
       showToast(`เพิ่มคลิป "${title}" ลงโรงฉายเรียบร้อยแล้ว`, "success");
       lucide.createIcons();
+    });
+
+    // =========================================================================
+    // PRODUCTION TOOLKIT: CLAPPERBOARD, CREW CHECKLIST, GLOSSARY, VOTING, PRESENTATION
+    // =========================================================================
+    const STORAGE_KEY_VOTES = "smm_m3_festival_votes_v1";
+    const STORAGE_KEY_CHECKLIST = "smm_m3_crew_checklist_v1";
+
+    // A) Class Film Festival Peer Voting (3 Awards per student)
+    function getFestivalVotesState() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_VOTES);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { counts: { v1: { cam: 8, edit: 6, story: 12 }, v2: { cam: 11, edit: 4, story: 5 }, v3: { cam: 5, edit: 14, story: 6 }, v4: { cam: 3, edit: 3, story: 4 } }, voters: {} };
+    }
+
+    function renderFestivalVoteButtons(vidId) {
+      const st = getFestivalVotesState();
+      const c = st.counts[vidId] || { cam: 0, edit: 0, story: 0 };
+      const voterKey = appState.currentStudent ? getStudentKey(appState.currentStudent.room, appState.currentStudent.number) : "guest";
+      const myVotes = st.voters[voterKey] || {};
+      const cats = [
+        { k: "cam", icon: "🎥", label: "มุมกล้อง" },
+        { k: "edit", icon: "✂️", label: "ตัดต่อ" },
+        { k: "story", icon: "💡", label: "เรื่องราว" }
+      ];
+      return cats.map(cat => {
+        const voted = myVotes[cat.k] === vidId;
+        return `<button type="button" data-vote-vid="${vidId}" data-vote-cat="${cat.k}" title="โหวตรางวัล${cat.label}ยอดเยี่ยม" class="flex-1 py-1 px-1.5 rounded-lg text-[11px] font-display border transition ${voted ? 'bg-cinema-gold text-black border-cinema-gold font-bold' : 'bg-cinema-surface hover:border-cinema-gold/50 text-gray-300 border-cinema-border'}">${cat.icon} ${c[cat.k] || 0}</button>`;
+      }).join("");
+    }
+
+    function castFestivalVote(vidId, catKey) {
+      const st = getFestivalVotesState();
+      const voterKey = appState.currentStudent ? getStudentKey(appState.currentStudent.room, appState.currentStudent.number) : "guest";
+      if (!st.voters[voterKey]) st.voters[voterKey] = {};
+      if (!st.counts[vidId]) st.counts[vidId] = { cam: 0, edit: 0, story: 0 };
+
+      const prevVid = st.voters[voterKey][catKey];
+      if (prevVid === vidId) {
+        showToast("คุณได้โหวตรางวัลนี้ให้คลิปนี้ไปแล้วครับ", "info");
+        return;
+      }
+      if (prevVid && st.counts[prevVid] && st.counts[prevVid][catKey] > 0) {
+        st.counts[prevVid][catKey]--;
+      }
+      st.counts[vidId][catKey] = (st.counts[vidId][catKey] || 0) + 1;
+      st.voters[voterKey][catKey] = vidId;
+      safeSetStorage(STORAGE_KEY_VOTES, JSON.stringify(st));
+
+      const catNames = { cam: "มุมกล้องยอดเยี่ยม", edit: "ตัดต่อลื่นไหล", story: "เรื่องราวประทับใจ" };
+      playMiniGameTone("correct");
+      recordUsageLog("LAB_ACTIVITY", `โหวตรางวัลเทศกาลหนังสั้น (${catNames[catKey]})`);
+      renderCinemaShowcase();
+      lucide.createIcons();
+      showToast(`โหวตรางวัล "${catNames[catKey]}" เรียบร้อยแล้ว!`, "success");
+    }
+
+    // B) Digital Clapperboard with Live 24fps Timecode & Clap Sound
+    let clapperInterval = null;
+    let clapperFrames = 0;
+
+    function playWoodClapSound() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = mgAudioCtx || new AC();
+        mgAudioCtx = ctx;
+        if (ctx.state === "suspended") ctx.resume();
+
+        const bufferSize = ctx.sampleRate * 0.12;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.018));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1400;
+        filter.Q.value = 1.2;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.9, ctx.currentTime);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function openClapperboardModal() {
+      const rec = getCurrentStudentRecord();
+      if (rec && !document.getElementById("clapDirector").value) {
+        document.getElementById("clapDirector").value = rec.name;
+      }
+      document.getElementById("modalClapperboard").classList.remove("hidden");
+      if (clapperInterval) clearInterval(clapperInterval);
+      clapperInterval = setInterval(() => {
+        clapperFrames++;
+        const f = clapperFrames % 24;
+        const totalSec = Math.floor(clapperFrames / 24);
+        const sec = totalSec % 60;
+        const min = Math.floor(totalSec / 60) % 60;
+        const hr = Math.floor(totalSec / 3600);
+        const pad = n => String(n).padStart(2, "0");
+        const el = document.getElementById("clapperTimecode");
+        if (el) el.textContent = `${pad(hr)}:${pad(min)}:${pad(sec)}:${pad(f)}`;
+      }, 42);
+      lucide.createIcons();
+    }
+
+    function closeClapperboardModal() {
+      if (clapperInterval) { clearInterval(clapperInterval); clapperInterval = null; }
+      document.getElementById("modalClapperboard").classList.add("hidden");
+    }
+
+    document.getElementById("btnOpenClapperboard").addEventListener("click", openClapperboardModal);
+    document.getElementById("btnCloseClapperboard").addEventListener("click", closeClapperboardModal);
+    document.getElementById("btnClapTakePlus").addEventListener("click", () => {
+      const inp = document.getElementById("clapTake");
+      inp.value = Number(inp.value || 0) + 1;
+    });
+    document.getElementById("btnDoClap").addEventListener("click", () => {
+      playWoodClapSound();
+      const flash = document.getElementById("clapperFlashOverlay");
+      const hinge = document.getElementById("clapperHingeBar");
+      hinge.style.transform = "rotate(-10deg)";
+      setTimeout(() => {
+        hinge.style.transform = "rotate(0deg)";
+        flash.classList.remove("hidden");
+        setTimeout(() => flash.classList.add("hidden"), 90);
+      }, 80);
+      const scene = document.getElementById("clapScene").value || "01";
+      const take = document.getElementById("clapTake").value || "1";
+      recordUsageLog("LAB_ACTIVITY", `ตบสเลทกองถ่ายดิจิทัล Scene ${scene} Take ${take}`);
+      showToast(`ACTION! ตบสเลท Scene ${scene} Take ${take} แล้ว`, "warn");
+    });
+
+    // C) Film Crew & Pre-Production Checklist
+    const CREW_CHECKLIST_DATA = [
+      "เขียน Story Outline ครบทั้ง 3 องก์แล้ว",
+      "วาด Storyboard ระบุช็อตและลูกศรครบแล้ว",
+      "ตั้งค่าความละเอียดกล้อง 1080p หรือ 720p",
+      "วางแผนใช้มุมกล้องหลากหลาย (8+3 มุม)",
+      "เช็กแบตเตอรี่และพื้นที่เมมโมรี่การ์ด",
+      "ทดสอบบันทึกเสียงพูดในสถานที่จริง",
+      "เตรียมโฟลเดอร์ Bin (Footage/Audio/Graphics/Projects)",
+      "ซักซ้อมคิวนักแสดงและลำดับซีนครบถ้วน"
+    ];
+
+    function renderCrewChecklist() {
+      let checked = [];
+      try { checked = JSON.parse(safeGetStorage(STORAGE_KEY_CHECKLIST) || "[]"); } catch (e) { checked = []; }
+      const wrap = document.getElementById("crewChecklistItems");
+      wrap.innerHTML = CREW_CHECKLIST_DATA.map((label, idx) => {
+        const isChecked = checked.includes(idx);
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${isChecked ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-cinema-bg border-cinema-border'}">
+            <input type="checkbox" data-chk-idx="${idx}" ${isChecked ? 'checked' : ''} class="mt-0.5 accent-cinema-gold" />
+            <span class="text-xs ${isChecked ? 'line-through text-gray-400' : 'text-gray-200'}">${label}</span>
+          </label>
+        `;
+      }).join("");
+      const pct = Math.round((checked.length / CREW_CHECKLIST_DATA.length) * 100);
+      document.getElementById("crewChecklistPct").textContent = `${checked.length} / ${CREW_CHECKLIST_DATA.length} รายการ (${pct}%)`;
+
+      wrap.querySelectorAll("[data-chk-idx]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const i = Number(cb.dataset.chkIdx);
+          let list = [];
+          try { list = JSON.parse(safeGetStorage(STORAGE_KEY_CHECKLIST) || "[]"); } catch (e) { list = []; }
+          if (cb.checked && !list.includes(i)) list.push(i);
+          else if (!cb.checked) list = list.filter(x => x !== i);
+          safeSetStorage(STORAGE_KEY_CHECKLIST, JSON.stringify(list));
+          renderCrewChecklist();
+        });
+      });
+    }
+
+    document.getElementById("btnOpenCrewChecklist").addEventListener("click", () => {
+      renderCrewChecklist();
+      document.getElementById("modalCrewChecklist").classList.remove("hidden");
+      lucide.createIcons();
+    });
+    document.getElementById("btnCloseCrewChecklist").addEventListener("click", () => document.getElementById("modalCrewChecklist").classList.add("hidden"));
+    document.getElementById("btnPrintCrewPlan").addEventListener("click", () => {
+      const grp = document.getElementById("crewGroupName").value.trim() || "กลุ่มหนังสั้น ม.3";
+      const printArea = document.getElementById("printArea");
+      printArea.classList.remove("hidden");
+      printArea.innerHTML = `
+        <h1 style="font-size:20px;font-weight:bold;">ใบวางแผนทีมกองถ่าย (Film Crew Plan) — ว23282</h1>
+        <p style="font-size:14px;margin-bottom:12px;"><strong>กลุ่ม/โปรเจกต์:</strong> ${grp}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+          <tr><td style="border:1px solid #999;padding:6px;width:35%;"><strong>ผู้กำกับ (Director)</strong></td><td style="border:1px solid #999;padding:6px;">${document.getElementById("crewDir").value || "-"}</td></tr>
+          <tr><td style="border:1px solid #999;padding:6px;"><strong>คนเขียนบท / Storyboard</strong></td><td style="border:1px solid #999;padding:6px;">${document.getElementById("crewScript").value || "-"}</td></tr>
+          <tr><td style="border:1px solid #999;padding:6px;"><strong>ตากล้อง (Cinematographer)</strong></td><td style="border:1px solid #999;padding:6px;">${document.getElementById("crewCam").value || "-"}</td></tr>
+          <tr><td style="border:1px solid #999;padding:6px;"><strong>ตัดต่อและเสียง (Editor & Sound)</strong></td><td style="border:1px solid #999;padding:6px;">${document.getElementById("crewEdit").value || "-"}</td></tr>
+          <tr><td style="border:1px solid #999;padding:6px;"><strong>นักแสดงหลัก (Cast)</strong></td><td style="border:1px solid #999;padding:6px;">${document.getElementById("crewCast").value || "-"}</td></tr>
+        </table>
+        <p style="font-size:12px;"><strong>ความพร้อมก่อนออกกอง:</strong> ${document.getElementById("crewChecklistPct").textContent}</p>
+      `;
+      recordUsageLog("LAB_ACTIVITY", `พิมพ์ใบวางแผนทีมกองถ่าย: ${grp}`);
+      window.print();
+      setTimeout(() => printArea.classList.add("hidden"), 500);
+    });
+
+    // D) Interactive Film Glossary with English Speech Pronunciation
+    const FILM_GLOSSARY = [
+      { ep: "EP.01", en: "Bitmap Image", th: "ภาพบิตแมป", def: "ภาพที่ประกอบด้วยจุดพิกเซล (Pixel) เหมาะกับภาพถ่ายที่มีเฉดสีมาก แต่เมื่อขยายมากจะแตก" },
+      { ep: "EP.01", en: "Vector Image", th: "ภาพเวกเตอร์", def: "ภาพที่เกิดจากการคำนวณทางคณิตศาสตร์ สามารถย่อหรือขยายได้โดยคุณภาพไม่ลดลง" },
+      { ep: "EP.01", en: "Matte Painting", th: "การวาดฉากหลังแทนที่", def: "เทคนิคในขั้นตอน Post Production ที่วาดทิวทัศน์เข้าไปแทนฉากหลังจริง เช่น ฉาก Sci-fi หรือ Fantasy" },
+      { ep: "EP.01", en: "Compositing", th: "การประกอบภาพ", def: "ห่วงโซ่สุดท้ายของการผลิตที่นำภาพนิ่ง กราฟิก และ CG มารวมกับฟุตเทจที่ถ่ายมาให้สมจริง" },
+      { ep: "EP.01", en: "Motion Graphics", th: "กราฟิกเคลื่อนไหว", def: "การนำกราฟิกและข้อความมาทำให้เคลื่อนไหวเพื่อเพิ่มความสะดุดตาในงานวิดีโอ" },
+      { ep: "EP.01", en: "MIDI", th: "ดนตรีดิจิทัลมิดี", def: "Musical Instrument Digital Interface ข้อมูลแทนเสียงเครื่องดนตรี ไฟล์ขนาดเล็กและแก้ไขง่าย" },
+      { ep: "EP.02", en: "Video Storytelling", th: "การเล่าเรื่องผ่านวิดีทัศน์", def: "ศิลปะการปรุงแต่งและเรียบเรียงภาพ เสียง ดนตรี ข้อความ เพื่อสื่อสาร Idea, Message และ Emotion" },
+      { ep: "EP.03", en: "Extreme Long Shot", th: "มุมกล้องระยะไกลมาก", def: "ภาพวงกว้างมาก ใช้เปิดเรื่องให้เห็นสภาพแวดล้อม เช่น ทะเล ภูเขา เมือง (นิยมใช้โดรน)" },
+      { ep: "EP.03", en: "Medium Shot", th: "มุมกล้องระยะกลาง", def: "ถ่ายช่วงเอวถึงหัว ใช้ในฉากสนทนาเพื่อให้เห็นท่าทางและสีหน้าชัดเจน" },
+      { ep: "EP.03", en: "Close-Up", th: "มุมกล้องระยะใกล้", def: "ถ่ายช่วงไหล่ถึงหัว เพื่อเน้นอารมณ์และความรู้สึกของตัวละครอย่างเต็มที่" },
+      { ep: "EP.03", en: "Over the Shoulder Shot", th: "มุมข้ามไหล่ (OTS)", def: "ใช้ในฉากสนทนา เห็นด้านหลังไหล่ของตัวละครหนึ่งขณะอีกคนกำลังพูด" },
+      { ep: "EP.03", en: "Bird's-Eye View", th: "มุมสายตานก", def: "กล้องลอยด้านบนขนานพื้นมองดิ่งลงมาเหมือนนกบิน เพื่อกำหนดสถานที่สำคัญ" },
+      { ep: "EP.03", en: "Dutch Angle", th: "มุมเอียง", def: "เอียงกล้องเพื่อสร้างความกดดัน ตึงเครียด กระอักกระอ่วน ไม่สบายใจ หรือวิงเวียน" },
+      { ep: "EP.04", en: "J-Cut", th: "เจ-คัต", def: "เสียงของคลิปถัดไปเริ่มขึ้นก่อนที่ภาพจะเปลี่ยนตาม ทำให้การเปลี่ยนซีนนุ่มนวล" },
+      { ep: "EP.04", en: "L-Cut", th: "แอล-คัต", def: "ภาพคลิปถัดไปขึ้นมาก่อน แต่เสียงคลิปก่อนหน้ายังดำเนินต่อ เหมาะโชว์ปฏิกิริยาตัวละคร" },
+      { ep: "EP.04", en: "Montage", th: "มอนทาจ", def: "การร้อยเรียงช็อตสั้นๆ จำนวนมากคู่กับเพลงประกอบเพื่อสื่อถึงการผ่านไปของเวลา" },
+      { ep: "EP.04", en: "Continuity", th: "ความต่อเนื่อง", def: "การคุมทิศทางการเคลื่อนไหว เสื้อผ้า และตำแหน่งวัตถุในแต่ละช็อตไม่ให้คนดูสับสน" },
+      { ep: "EP.04", en: "Color Grading", th: "การย้อมสีภาพยนตร์", def: "การใส่โทนสีเพื่อสร้างอารมณ์ (Mood & Tone) เช่น โทนฟ้าเย็นตา หรือโทนส้มอบอุ่น" },
+      { ep: "EP.05", en: "Inciting Incident", th: "เหตุการณ์กระตุ้น", def: "เหตุการณ์ในองก์ที่ 1 ที่มารบกวนชีวิตปกติและผลักดันให้ตัวละครเอกเริ่มการเดินทาง" },
+      { ep: "EP.05", en: "Plot Holes", th: "รูรั่วของพล็อต", def: "จุดที่ไม่สมเหตุสมผลในโครงเรื่อง ซึ่งการเขียน Story Outline ช่วยตรวจพบและแก้ไขได้ก่อนถ่ายทำ" },
+      { ep: "EP.06", en: "Storyboard", th: "สตอรี่บอร์ด", def: "บทภาพยนตร์ในรูปแบบรูปภาพทีละช่อง (Panel) พร้อมคำอธิบาย ขนาดภาพ และเสียง" }
+    ];
+
+    function speakEnglishTerm(text) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showToast("เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียงอัตโนมัติ", "warn");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function renderGlossaryList() {
+      const q = document.getElementById("inputGlossarySearch").value.trim().toLowerCase();
+      const epF = document.getElementById("selectGlossaryEp").value;
+      const list = FILM_GLOSSARY.filter(item => {
+        const matchEp = epF === "ALL" || item.ep === epF;
+        const matchQ = !q || item.en.toLowerCase().includes(q) || item.th.toLowerCase().includes(q) || item.def.toLowerCase().includes(q);
+        return matchEp && matchQ;
+      });
+      const wrap = document.getElementById("glossaryList");
+      if (list.length === 0) {
+        wrap.innerHTML = `<div class="text-xs text-gray-400 text-center py-8">ไม่พบคำศัพท์ที่ค้นหา</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map(item => `
+        <div class="rounded-xl bg-cinema-bg border border-cinema-border p-3.5 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-cinema-gold/15 text-cinema-gold font-display font-bold text-[10px]">${item.ep}</span>
+              <span class="font-display font-bold text-white text-sm">${item.en}</span>
+              <span class="text-xs text-cinema-gold font-display">(${item.th})</span>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">${item.def}</p>
+          </div>
+          <button type="button" data-speak-term="${item.en}" class="p-2 rounded-lg bg-cinema-surface hover:bg-cinema-gold hover:text-black border border-cinema-border text-sky-400 shrink-0 transition" title="ฟังเสียงออกเสียงภาษาอังกฤษ">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-speak-term]").forEach(btn => {
+        btn.addEventListener("click", () => speakEnglishTerm(btn.dataset.speakTerm));
+      });
+      lucide.createIcons();
+    }
+
+    document.getElementById("btnOpenGlossary").addEventListener("click", () => {
+      renderGlossaryList();
+      document.getElementById("modalGlossary").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseGlossary").addEventListener("click", () => document.getElementById("modalGlossary").classList.add("hidden"));
+    document.getElementById("inputGlossarySearch").addEventListener("input", renderGlossaryList);
+    document.getElementById("selectGlossaryEp").addEventListener("change", renderGlossaryList);
+
+    // E) Teacher Presentation Mode (Full-Screen Classroom Slide Deck)
+    let presSlides = [];
+    let presIdx = 0;
+
+    function buildPresentationSlides(ep) {
+      const slides = [
+        { type: "cover", code: ep.code, title: ep.title, subtitle: ep.subtitle, summary: ep.summary }
+      ];
+      ep.sections.forEach(sec => {
+        if (sec.body) slides.push({ type: "body", heading: sec.heading, body: sec.body });
+        if (sec.cards) {
+          for (let i = 0; i < sec.cards.length; i += 2) {
+            slides.push({ type: "cards", heading: sec.heading, cards: sec.cards.slice(i, i + 2) });
+          }
+        }
+        if (sec.fileGroups) slides.push({ type: "files", heading: sec.heading, fileGroups: sec.fileGroups });
+      });
+      return slides;
+    }
+
+    function renderPresentationSlide() {
+      const sl = presSlides[presIdx];
+      const stage = document.getElementById("presSlideStage");
+      document.getElementById("presSlideCounter").textContent = `${presIdx + 1} / ${presSlides.length}`;
+      document.getElementById("btnPresPrev").disabled = presIdx <= 0;
+      document.getElementById("btnPresNext").disabled = presIdx >= presSlides.length - 1;
+
+      if (sl.type === "cover") {
+        stage.innerHTML = `
+          <div class="max-w-4xl text-center space-y-5">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-cinema-gold text-black font-display font-extrabold text-base">${sl.code} • ว23282</div>
+            <h2 class="text-4xl sm:text-6xl font-display font-extrabold text-white leading-tight">${sl.title}</h2>
+            <div class="text-xl sm:text-2xl font-display text-cinema-gold">${sl.subtitle}</div>
+            <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto">${sl.summary}</p>
+          </div>
+        `;
+      } else if (sl.type === "body") {
+        stage.innerHTML = `
+          <div class="max-w-4xl w-full rounded-3xl bg-cinema-surface border-2 border-cinema-gold/40 p-8 sm:p-12 space-y-6">
+            <h3 class="text-3xl sm:text-4xl font-display font-bold text-cinema-gold">${sl.heading}</h3>
+            <p class="text-xl sm:text-2xl text-white leading-relaxed">${sl.body}</p>
+          </div>
+        `;
+      } else if (sl.type === "cards") {
+        stage.innerHTML = `
+          <div class="max-w-5xl w-full space-y-6">
+            <h3 class="text-2xl sm:text-3xl font-display font-bold text-cinema-gold text-center">${sl.heading}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${sl.cards.map(c => `
+                <div class="rounded-2xl bg-cinema-surface border border-cinema-border p-6 sm:p-8 space-y-3">
+                  <div class="text-xl sm:text-2xl font-display font-bold text-cinema-gold">${c.title}</div>
+                  <p class="text-base sm:text-xl text-gray-200 leading-relaxed">${c.desc}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (sl.type === "files") {
+        stage.innerHTML = `
+          <div class="max-w-5xl w-full space-y-6">
+            <h3 class="text-2xl sm:text-3xl font-display font-bold text-cinema-gold text-center">${sl.heading}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              ${sl.fileGroups.map(fg => `
+                <div class="rounded-2xl bg-cinema-surface border border-cinema-border p-6 space-y-3">
+                  <div class="text-xl font-display font-bold text-white">${fg.label}</div>
+                  <div class="flex flex-wrap gap-2">${fg.exts.map(ex => `<span class="px-3 py-1.5 rounded-lg bg-cinema-gold/20 text-cinema-gold font-mono text-lg font-bold">${ex}</span>`).join("")}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("btnOpenPresentation").addEventListener("click", () => {
+      const ep = EPISODES.find(e => e.id === currentEpId);
+      if (!ep) return;
+      presSlides = buildPresentationSlides(ep);
+      presIdx = 0;
+      document.getElementById("presEpCode").textContent = ep.code;
+      document.getElementById("presEpTitle").textContent = ep.title;
+      renderPresentationSlide();
+      document.getElementById("modalPresentation").classList.remove("hidden");
+      lucide.createIcons();
+    });
+    document.getElementById("btnClosePresentation").addEventListener("click", () => document.getElementById("modalPresentation").classList.add("hidden"));
+    document.getElementById("btnPresPrev").addEventListener("click", () => { if (presIdx > 0) { presIdx--; renderPresentationSlide(); } });
+    document.getElementById("btnPresNext").addEventListener("click", () => { if (presIdx < presSlides.length - 1) { presIdx++; renderPresentationSlide(); } });
+    document.getElementById("btnPresGoLab").addEventListener("click", () => {
+      document.getElementById("modalPresentation").classList.add("hidden");
+      switchEpisodeTab("lab");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const presModal = document.getElementById("modalPresentation");
+      if (!presModal || presModal.classList.contains("hidden")) return;
+      if (e.key === "ArrowRight" && presIdx < presSlides.length - 1) { presIdx++; renderPresentationSlide(); }
+      else if (e.key === "ArrowLeft" && presIdx > 0) { presIdx--; renderPresentationSlide(); }
+      else if (e.key === "Escape") presModal.classList.add("hidden");
     });
 
     function renderEngagementHub() {
