@@ -91,6 +91,102 @@
         padding: 20px;
       }
     }
+    /* ==================== LIGHT MODE THEME OVERRIDES ==================== */
+    html.light body {
+      background-color: #F4F5F8;
+      color: #0F172A;
+    }
+    html.light .halftone-bg {
+      background-image: radial-gradient(rgba(180, 120, 10, 0.11) 1.5px, transparent 1.5px);
+    }
+    html.light header {
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      border-color: #E2E8F0 !important;
+    }
+    html.light .bg-cinema-bg,
+    html.light .bg-cinema-bg\/80,
+    html.light .bg-cinema-bg\/95 {
+      background-color: #F1F5F9 !important;
+    }
+    html.light .bg-cinema-surface {
+      background-color: #FFFFFF !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    html.light .bg-cinema-card {
+      background-color: #F8FAFC !important;
+    }
+    html.light .hover\:bg-cinema-card:hover,
+    html.light .hover\:bg-cinema-border:hover,
+    html.light .hover\:bg-cinema-border\/70:hover {
+      background-color: #E2E8F0 !important;
+    }
+    html.light .border-cinema-border,
+    html.light .border-cinema-border\/60,
+    html.light .divide-cinema-border\/60 > :not([hidden]) ~ :not([hidden]),
+    html.light .divide-cinema-border\/50 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #E2E8F0 !important;
+    }
+    html.light .from-cinema-surface.via-cinema-card.to-black {
+      background-image: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 55%, #FEF3C7 100%) !important;
+    }
+    html.light .text-white {
+      color: #0F172A !important;
+    }
+    html.light .bg-slate-900 .text-white,
+    html.light #gradePreview .text-white,
+    html.light #vfScene .text-white {
+      color: #FFFFFF !important;
+    }
+    html.light .text-gray-200,
+    html.light .text-gray-300 {
+      color: #334155 !important;
+    }
+    html.light .text-gray-400,
+    html.light .text-gray-500 {
+      color: #64748B !important;
+    }
+    html.light .text-cinema-gold {
+      color: #B45309 !important;
+    }
+    html.light .bg-cinema-gold {
+      background-color: #F5C542 !important;
+      color: #111827 !important;
+    }
+    html.light .text-emerald-300,
+    html.light .text-emerald-400,
+    html.light .text-emerald-200 {
+      color: #047857 !important;
+    }
+    html.light .text-sky-200,
+    html.light .text-sky-300,
+    html.light .text-sky-400 {
+      color: #0369A1 !important;
+    }
+    html.light .text-red-200,
+    html.light .text-red-300,
+    html.light .text-red-400 {
+      color: #DC2626 !important;
+    }
+    html.light .text-amber-300,
+    html.light .text-amber-400 {
+      color: #B45309 !important;
+    }
+    html.light .text-purple-200 {
+      color: #6D28D9 !important;
+    }
+    html.light input,
+    html.light select,
+    html.light textarea {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+    }
+    html.light .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    html.light .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+    }
   </style>
 </head>
 <body class="min-h-screen halftone-bg antialiased selection:bg-cinema-gold selection:text-black">
@@ -129,6 +225,12 @@
 
         <button id="btnSwitchUser" class="hidden p-2 rounded-lg bg-cinema-card hover:bg-cinema-border border border-cinema-border text-gray-300 hover:text-white transition" title="เปลี่ยนผู้ใช้งาน">
           <i data-lucide="user-round-cog" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btnToggleTheme" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cinema-surface hover:bg-cinema-card border border-cinema-border text-xs sm:text-sm font-display font-medium text-gray-200 transition" title="สลับโหมด Dark / Light">
+          <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 text-cinema-gold"></i>
+          <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 text-cinema-gold hidden"></i>
+          <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
         </button>
 
         <button id="btnTeacherMode" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cinema-surface hover:bg-cinema-gold hover:text-black border border-cinema-border text-xs sm:text-sm font-display font-medium text-gray-200 transition">
@@ -209,6 +311,37 @@
           <span class="text-xs text-gray-400 font-display hidden sm:inline">คลิกเลือกตอนที่ต้องการเรียนหรือทำแบบทดสอบ</span>
         </div>
         <div id="episodeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Mini-Game Arcade Section on Main Hub -->
+      <div id="hubMiniGameSection" class="rounded-2xl bg-cinema-surface border border-cinema-border p-5 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-display font-bold text-cinema-gold uppercase tracking-wider">
+              <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+              <span>Director's Mini-Game Arcade</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-display font-bold text-white mt-0.5">มินิเกมทบทวนบทเรียนหนังสั้น</h2>
+            <p class="text-xs sm:text-sm text-gray-400">ฝึกทบทวนมุมกล้อง นามสกุลไฟล์ การตัดต่อ และโครงเรื่อง 3 องก์ แบบสนุกๆ พร้อมบันทึกสถิติสูงสุด</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-mg-tab="camera" class="mg-tab-btn px-3.5 py-2 rounded-xl bg-cinema-gold text-black font-display font-bold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>1. ทายมุมกล้องจับเวลา</span>
+            </button>
+            <button data-mg-tab="editor" class="mg-tab-btn px-3.5 py-2 rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border text-gray-300 font-display font-semibold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+              <span>2. คัดแยกไฟล์ &amp; ตัดต่อ</span>
+            </button>
+            <button id="btnMiniGameMute" type="button" class="p-2 rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border text-gray-300 transition" title="เปิด/ปิดเสียงเอฟเฟกต์">
+              <i id="mgSoundOnIcon" data-lucide="volume-2" class="w-4 h-4 text-cinema-gold"></i>
+              <i id="mgSoundOffIcon" data-lucide="volume-x" class="w-4 h-4 text-gray-400 hidden"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini-Game Stage -->
+        <div id="miniGameStage" class="rounded-xl bg-cinema-bg border border-cinema-border p-5 sm:p-6"></div>
       </div>
     </section>
 
@@ -584,7 +717,7 @@
     // =========================================================================
     // CONFIGURATION — วาง URL จาก Google Apps Script Web App ที่นี่เมื่อพร้อมใช้งานจริง
     // =========================================================================
-    const DEFAULT_GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbywkvuIFpR2tUpZDuG7MOOewrS_9IN5PMynmTSRgvcxzdgCPgBbb59fure2zcYFX-NY/exec";
+    const DEFAULT_GAS_WEB_APP_URL = "";
     const DEMO_TEACHER_PASSWORD = "teacher23282";
     const QUIZ_SECONDS_PER_QUESTION = 30;
     const ROOMS = ["ม.3/1", "ม.3/2", "ม.3/3", "ม.3/4", "ม.3/5", "ม.3/6"];
@@ -1404,6 +1537,7 @@
     // =========================================================================
     function showView(viewId) {
       stopQuizTimer();
+      stopMiniGameTimer();
       ["viewHub", "viewLesson", "viewTeacher"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
@@ -2513,8 +2647,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, max: 100, ticks: { color: "#9CA3AF", callback: v => v + "%" }, grid: { color: "rgba(255,255,255,0.06)" } },
-            x: { ticks: { color: "#E5E7EB", font: { family: "Prompt" } }, grid: { display: false } }
+            y: { beginAtZero: true, max: 100, ticks: { color: document.documentElement.classList.contains("light") ? "#475569" : "#9CA3AF", callback: v => v + "%" }, grid: { color: document.documentElement.classList.contains("light") ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.06)" } },
+            x: { ticks: { color: document.documentElement.classList.contains("light") ? "#0F172A" : "#E5E7EB", font: { family: "Prompt" } }, grid: { display: false } }
           }
         }
       });
@@ -2737,10 +2871,403 @@
     });
 
     // =========================================================================
+    // DARK / LIGHT MODE TOGGLE
+    // =========================================================================
+    const STORAGE_KEY_THEME = "smm_m3_theme_v1";
+
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.documentElement.classList.toggle("light", isLight);
+      document.documentElement.classList.toggle("dark", !isLight);
+      const sun = document.getElementById("themeIconSun");
+      const moon = document.getElementById("themeIconMoon");
+      const label = document.getElementById("themeToggleLabel");
+      if (sun && moon && label) {
+        sun.classList.toggle("hidden", isLight);
+        moon.classList.toggle("hidden", !isLight);
+        label.textContent = isLight ? "Dark" : "Light";
+      }
+      safeSetStorage(STORAGE_KEY_THEME, isLight ? "light" : "dark");
+      if (teacherLoggedIn && !document.getElementById("viewTeacher").classList.contains("hidden")) {
+        renderEpisodeAnalyticsChart();
+      }
+    }
+
+    document.getElementById("btnToggleTheme").addEventListener("click", () => {
+      const nextMode = document.documentElement.classList.contains("light") ? "dark" : "light";
+      applyTheme(nextMode);
+      showToast(nextMode === "light" ? "เปลี่ยนเป็นโหมดสว่าง (Light Mode) แล้ว" : "เปลี่ยนเป็นโหมดมืด (Dark Mode) แล้ว", "info");
+    });
+
+    // =========================================================================
     // INIT ON LOAD
     // =========================================================================
+    // =========================================================================
+    // HUB MINI-GAME ARCADE ENGINE (2 GAMES + WEB AUDIO + HIGH SCORES)
+    // =========================================================================
+    const STORAGE_KEY_MG_SCORES = "smm_m3_mg_scores_v1";
+    let activeMiniGameTab = "camera";
+    let miniGameTimer = null;
+    let miniGameMuted = false;
+    let mgAudioCtx = null;
+
+    function playMiniGameTone(type) {
+      if (miniGameMuted) return;
+      try {
+        if (!mgAudioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          mgAudioCtx = new AC();
+        }
+        if (mgAudioCtx.state === "suspended") mgAudioCtx.resume();
+        const now = mgAudioCtx.currentTime;
+        const osc = mgAudioCtx.createOscillator();
+        const gain = mgAudioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(mgAudioCtx.destination);
+
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(165, now + 0.1);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.44);
+        }
+      } catch (e) {}
+    }
+
+    function getMiniGameBestScores() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_MG_SCORES);
+        return raw ? JSON.parse(raw) : { camera: 0, editor: 0 };
+      } catch (e) {
+        return { camera: 0, editor: 0 };
+      }
+    }
+
+    function saveMiniGameBestScore(gameKey, score) {
+      const best = getMiniGameBestScores();
+      if (score > (best[gameKey] || 0)) {
+        best[gameKey] = score;
+        safeSetStorage(STORAGE_KEY_MG_SCORES, JSON.stringify(best));
+        return true;
+      }
+      return false;
+    }
+
+    function stopMiniGameTimer() {
+      if (miniGameTimer) {
+        clearInterval(miniGameTimer);
+        miniGameTimer = null;
+      }
+    }
+
+    const MG_CAMERA_PROMPTS = [
+      { prompt: "ต้องการให้ตัวละครดู 'ด้อยค่า เศร้า สิ้นหวัง หรือถูกกดดัน'", answer: "High Angle (มุมสูง)", options: ["High Angle (มุมสูง)", "Low Angle (มุมต่ำ)", "Normal Angle (ระดับสายตา)", "Bird's-Eye View (สายตานก)"] },
+      { prompt: "ต้องการถ่ายเสยขึ้นให้ตัวละครดู 'ยิ่งใหญ่ มีพลัง มั่นใจ'", answer: "Low Angle (มุมต่ำ)", options: ["Low Angle (มุมต่ำ)", "High Angle (มุมสูง)", "Dutch Angle (มุมเอียง)", "Close-Up (ระยะใกล้)"] },
+      { prompt: "ฉากตัวละครสองคนกำลังคุยกัน โดยเห็นด้านหลังไหล่ของอีกคน", answer: "Over the Shoulder (OTS)", options: ["Over the Shoulder (OTS)", "Extreme Long Shot (ELS)", "Bird's-Eye View", "Extreme Close-Up (ECU)"] },
+      { prompt: "โฟกัสที่ 'เข็มนาฬิกา' หรือ 'ดวงตา' เพื่อเน้นรายละเอียดสำคัญ", answer: "Extreme Close-Up (ECU)", options: ["Extreme Close-Up (ECU)", "Medium Shot (MS)", "Long Shot (LS)", "Normal Angle"] },
+      { prompt: "เอียงกล้องเพื่อสร้างความ 'กดดัน ตึงเครียด ไม่สบายใจ วิงเวียน'", answer: "Dutch Angle (มุมเอียง)", options: ["Dutch Angle (มุมเอียง)", "Normal Angle (ระดับสายตา)", "Long Shot (LS)", "Over the Shoulder (OTS)"] },
+      { prompt: "ฉากเปิดเรื่องมุมกว้างมาก เห็นเมือง ทะเล หรือภูเขา (นิยมใช้โดรน)", answer: "Extreme Long Shot (ELS)", options: ["Extreme Long Shot (ELS)", "Close-Up (CU)", "Medium Shot (MS)", "Dutch Angle"] },
+      { prompt: "ถ่ายตั้งแต่ช่วงไหล่ถึงหัว เพื่อเน้นอารมณ์และความรู้สึกเต็มที่", answer: "Close-Up (CU)", options: ["Close-Up (CU)", "Long Shot (LS)", "Bird's-Eye View", "Extreme Long Shot (ELS)"] },
+      { prompt: "กล้องลอยอยู่ด้านบนขนานพื้น มองดิ่งลงมาเหมือนนกบิน", answer: "Bird's-Eye View (สายตานก)", options: ["Bird's-Eye View (สายตานก)", "Low Angle (มุมต่ำ)", "Over the Shoulder (OTS)", "Normal Angle"] },
+      { prompt: "ถ่ายตั้งแต่ช่วงเอวถึงหัว เห็นท่าทางและสีหน้าตอนสนทนา", answer: "Medium Shot (MS)", options: ["Medium Shot (MS)", "Extreme Close-Up (ECU)", "Extreme Long Shot (ELS)", "High Angle"] },
+      { prompt: "วางกล้องระดับสายตา ตรงไปตรงมา เป็นกลาง เช่น ถ่าย Vlog", answer: "Normal Angle (ระดับสายตา)", options: ["Normal Angle (ระดับสายตา)", "Dutch Angle (มุมเอียง)", "Low Angle (มุมต่ำ)", "Bird's-Eye View"] },
+      { prompt: "เห็นตัวแบบเต็มตัวหัวจรดเท้า เพื่อให้เห็นพฤติกรรมกับสภาพแวดล้อม", answer: "Long Shot (LS)", options: ["Long Shot (LS)", "Close-Up (CU)", "Extreme Close-Up (ECU)", "Over the Shoulder (OTS)"] }
+    ];
+
+    const MG_EDITOR_PROMPTS = [
+      { badge: "EP.04 • จัดโฟลเดอร์ Bin", prompt: "ไฟล์เพลงประกอบ (.mp3) และเสียงเอฟเฟกต์ (.wav) ควรจัดเก็บในโฟลเดอร์ใด?", answer: "Audio", options: ["Audio", "Footage", "Graphics", "Projects"], tip: "Audio ใช้เก็บไฟล์เสียงพูด เพลงประกอบ และ Sound Effects" },
+      { badge: "EP.04 • จัดโฟลเดอร์ Bin", prompt: "ไฟล์ฟุตเทจวิดีโอที่ถ่ายทำมาทั้งหมด (.mp4, .mov) ควรจัดเก็บในโฟลเดอร์ใด?", answer: "Footage", options: ["Footage", "Audio", "Graphics", "Projects"], tip: "Footage คือคลังเก็บไฟล์วิดีโอที่ถ่ายทำมาทั้งหมด" },
+      { badge: "EP.04 • เทคนิคตัดต่อ", prompt: "เสียงของคลิปถัดไปดังขึ้นมาก่อนที่ภาพจะเปลี่ยนตาม คือเทคนิคใด?", answer: "J-Cut", options: ["J-Cut", "L-Cut", "Montage", "Trimming"], tip: "J-Cut เสียงมาก่อนภาพ ช่วยให้การเปลี่ยนซีนนุ่มนวล" },
+      { badge: "EP.04 • เทคนิคตัดต่อ", prompt: "ภาพคลิปถัดไปขึ้นมาก่อน แต่เสียงคลิปเก่ายังดังต่อ (ใช้โชว์ Reaction)", answer: "L-Cut", options: ["L-Cut", "J-Cut", "Fast Pace", "Color Correction"], tip: "L-Cut ภาพมาก่อนเสียง เหมาะกับการแสดงปฏิกิริยาตัวละคร" },
+      { badge: "EP.04 • การปรับสี", prompt: "การย้อมโทนสีฟ้าหรือโทนสีส้มเพื่อสร้าง Mood & Tone ให้วิดีโอเรียกว่าอะไร?", answer: "Color Grading", options: ["Color Grading", "Color Correction", "Audio Mixing", "Compositing"], tip: "Color Grading คือการย้อมสีสร้างอารมณ์ ส่วน Correction คือแก้สีให้ธรรมชาติ" },
+      { badge: "EP.01 • นามสกุลไฟล์", prompt: "นามสกุลไฟล์ .gif และ .webp ที่เคลื่อนไหววนซ้ำได้ จัดอยู่ในสื่อประเภทใด?", answer: "Animation (ภาพเคลื่อนไหว)", options: ["Animation (ภาพเคลื่อนไหว)", "Sound (เสียง)", "Text (ข้อความ)", "Projects"], tip: ".gif และ .webp ใช้สำหรับไฟล์ภาพเคลื่อนไหว" },
+      { badge: "EP.01 • ภาพนิ่ง", prompt: "ภาพกราฟิกที่เกิดจากการคำนวณทางคณิตศาสตร์ ย่อขยายเท่าไรก็ไม่แตก", answer: "Vector", options: ["Vector", "Bitmap", "MIDI", "MPEG-4"], tip: "Vector ย่อขยายไม่แตก ต่างจาก Bitmap ที่เป็นเม็ดพิกเซล" },
+      { badge: "EP.05 • โครงเรื่อง 3 องก์", prompt: "จุดที่ตัวละครตกต่ำที่สุด สิ้นหวังที่สุด (All is Lost) อยู่ในองก์ใด?", answer: "องก์ที่ 2 (การเผชิญหน้า)", options: ["องก์ที่ 2 (การเผชิญหน้า)", "องก์ที่ 1 (ปฐมบท)", "องก์ที่ 3 (บทสรุป)", "เครดิตท้ายเรื่อง"], tip: "All is Lost / The Crisis เป็นช่วงวิกฤตสำคัญในองก์ที่ 2" },
+      { badge: "EP.05 • โครงเรื่อง 3 องก์", prompt: "เหตุการณ์กระตุ้น (Inciting Incident) ที่รบกวนชีวิตปกติของตัวเอก อยู่ในองก์ใด?", answer: "องก์ที่ 1 (ปฐมบท)", options: ["องก์ที่ 1 (ปฐมบท)", "องก์ที่ 2 (การเผชิญหน้า)", "องก์ที่ 3 (บทสรุป)", "Midpoint"], tip: "Inciting Incident อยู่ใน Act I เพื่อเปิดการเดินทางของตัวละคร" },
+      { badge: "EP.06 • สตอรี่บอร์ด", prompt: "ในช่องภาพ Storyboard 'ลูกศรนอกกรอบ' ใช้บอกสิ่งใด?", answer: "การเคลื่อนกล้อง (Pan/Tilt/Zoom)", options: ["การเคลื่อนกล้อง (Pan/Tilt/Zoom)", "การเดินของตัวละคร", "บทพูด Dialogue", "ความยาวคลิป"], tip: "ลูกศรนอกกรอบบอกการเคลื่อนกล้อง ส่วนลูกศรในภาพบอกการเคลื่อนของตัวละคร" }
+    ];
+
+    function renderMiniGameIntro() {
+      stopMiniGameTimer();
+      const stage = document.getElementById("miniGameStage");
+      if (!stage) return;
+      const best = getMiniGameBestScores();
+
+      if (activeMiniGameTab === "camera") {
+        stage.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+              <div class="inline-flex items-center gap-2 text-xs font-display text-cinema-gold font-semibold">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+                <span>เกมที่ 1 • ทดสอบความไวด้านมุมกล้อง (EP.03)</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-display font-bold text-white">Director's Cut: ทายมุมกล้องจับเวลา 45 วินาที!</h3>
+              <p class="text-xs sm:text-sm text-gray-300">อ่านโจทย์อารมณ์ของฉากแล้วเลือกมุมกล้องให้ถูกและไวที่สุด ตอบถูกติดกันรับโบนัส <strong>Combo x2 / x3</strong></p>
+              <div class="text-xs font-display text-emerald-400">สถิติสูงสุดของคุณ: <strong>${best.camera || 0} คะแนน</strong></div>
+            </div>
+            <button id="btnStartCameraMG" class="px-6 py-3 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-sm flex items-center gap-2 shrink-0 transition shadow-lg shadow-cinema-gold/20">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>เริ่มเล่นเกมทายมุมกล้อง</span>
+            </button>
+          </div>
+        `;
+        document.getElementById("btnStartCameraMG").addEventListener("click", startCameraMiniGame);
+      } else {
+        stage.innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+              <div class="inline-flex items-center gap-2 text-xs font-display text-cinema-gold font-semibold">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>เกมที่ 2 • ทบทวนมัลติมีเดีย การตัดต่อ และโครงเรื่อง (EP.01, 04, 05, 06)</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-display font-bold text-white">Editor's Bin: ภารกิจคัดแยกไฟล์ &amp; เทคนิคตัดต่อ (3 หัวใจ)</h3>
+              <p class="text-xs sm:text-sm text-gray-300">พิชิตโจทย์ 10 ข้อจากห้องตัดต่อและโครงเรื่องหนังสั้น มีหัวใจให้ <strong>3 ดวง</strong> ตอบพลาดเสียหัวใจ 1 ดวง พร้อมเฉลยสั้นๆ ทันที</p>
+              <div class="text-xs font-display text-emerald-400">สถิติสูงสุดของคุณ: <strong>${best.editor || 0} / 10 คะแนน</strong></div>
+            </div>
+            <button id="btnStartEditorMG" class="px-6 py-3 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-sm flex items-center gap-2 shrink-0 transition shadow-lg shadow-cinema-gold/20">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>เริ่มภารกิจ Editor's Bin</span>
+            </button>
+          </div>
+        `;
+        document.getElementById("btnStartEditorMG").addEventListener("click", startEditorMiniGame);
+      }
+      lucide.createIcons();
+    }
+
+    function startCameraMiniGame() {
+      stopMiniGameTimer();
+      let timeLeft = 45;
+      let score = 0;
+      let streak = 0;
+      let maxStreak = 0;
+      let correctCount = 0;
+      let deck = [...MG_CAMERA_PROMPTS].sort(() => Math.random() - 0.5);
+      let idx = 0;
+
+      const stage = document.getElementById("miniGameStage");
+
+      function renderQuestion() {
+        if (idx >= deck.length) {
+          deck = [...MG_CAMERA_PROMPTS].sort(() => Math.random() - 0.5);
+          idx = 0;
+        }
+        const q = deck[idx];
+        const opts = [...q.options].sort(() => Math.random() - 0.5);
+        const multiplier = streak >= 5 ? 3 : streak >= 2 ? 2 : 1;
+
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold font-display font-bold text-xs">คะแนน: <span id="mgCamScore">${score}</span></span>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-bold text-xs">Combo x${multiplier} (ติดกัน ${streak})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="mgCamTimer" class="px-3 py-1 rounded-full bg-cinema-surface border border-cinema-border font-mono font-bold text-sm text-white">00:${String(timeLeft).padStart(2, "0")}</span>
+                <button id="btnQuitCamMG" class="text-xs text-gray-400 hover:text-red-400 font-display">ออกเกม</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-cinema-surface border border-cinema-border p-4 text-center space-y-1">
+              <div class="text-[11px] font-display text-cinema-gold uppercase tracking-wider">ผู้กำกับสั่งช็อตนี้!</div>
+              <div class="text-base sm:text-lg font-display font-bold text-white">${q.prompt}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${opts.map(opt => `
+                <button data-mg-opt="${opt}" class="mg-cam-opt p-3.5 rounded-xl bg-cinema-surface hover:bg-cinema-gold hover:text-black border border-cinema-border font-display font-semibold text-sm text-left transition">${opt}</button>
+              `).join("")}
+            </div>
+            <div id="mgCamFeedback" class="text-xs font-display text-center h-4"></div>
+          </div>
+        `;
+
+        document.getElementById("btnQuitCamMG").addEventListener("click", renderMiniGameIntro);
+        stage.querySelectorAll(".mg-cam-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const picked = btn.dataset.mgOpt;
+            const fb = document.getElementById("mgCamFeedback");
+            if (picked === q.answer) {
+              streak++;
+              if (streak > maxStreak) maxStreak = streak;
+              correctCount++;
+              const mult = streak >= 5 ? 3 : streak >= 2 ? 2 : 1;
+              score += 10 * mult;
+              playMiniGameTone("correct");
+              if (fb) { fb.textContent = `เยี่ยม! +${10 * mult} คะแนน`; fb.className = "text-xs font-display text-center h-4 text-emerald-400"; }
+            } else {
+              streak = 0;
+              playMiniGameTone("wrong");
+              if (fb) { fb.textContent = `ยังไม่ถูก! คำตอบคือ ${q.answer}`; fb.className = "text-xs font-display text-center h-4 text-red-400"; }
+            }
+            idx++;
+            setTimeout(() => { if (timeLeft > 0 && miniGameTimer) renderQuestion(); }, 280);
+          });
+        });
+      }
+
+      function finishGame() {
+        stopMiniGameTimer();
+        playMiniGameTone("win");
+        const isRecord = saveMiniGameBestScore("camera", score);
+        recordUsageLog("LAB_ACTIVITY", `เล่นมินิเกมทายมุมกล้องจับเวลา ได้ ${score} คะแนน (ตอบถูก ${correctCount} ข้อ, Combo สูงสุด ${maxStreak})`);
+        stage.innerHTML = `
+          <div class="text-center py-4 space-y-3">
+            <div class="text-xs font-display text-cinema-gold uppercase tracking-wider">${isRecord ? "สถิติใหม่! (New High Score)" : "หมดเวลา! สรุปคะแนน"}</div>
+            <div class="text-4xl font-display font-extrabold text-white">${score} <span class="text-lg text-cinema-gold">คะแนน</span></div>
+            <p class="text-xs sm:text-sm text-gray-300">ตอบถูกทั้งหมด <strong>${correctCount} ข้อ</strong> • Combo สูงสุด <strong>${maxStreak} ครั้งติดกัน</strong></p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button id="btnReplayCamMG" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs">เล่นอีกครั้ง</button>
+              <button id="btnBackCamMG" class="px-4 py-2.5 rounded-xl bg-cinema-surface border border-cinema-border text-xs font-display text-gray-300">กลับหน้ามินิเกม</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btnReplayCamMG").addEventListener("click", startCameraMiniGame);
+        document.getElementById("btnBackCamMG").addEventListener("click", renderMiniGameIntro);
+      }
+
+      renderQuestion();
+      miniGameTimer = setInterval(() => {
+        timeLeft--;
+        const tEl = document.getElementById("mgCamTimer");
+        if (tEl) {
+          tEl.textContent = `00:${String(Math.max(0, timeLeft)).padStart(2, "0")}`;
+          if (timeLeft <= 10) tEl.className = "px-3 py-1 rounded-full bg-red-500/20 border border-red-500 font-mono font-bold text-sm text-red-400 animate-pulse";
+        }
+        if (timeLeft <= 0) finishGame();
+      }, 1000);
+    }
+
+    function startEditorMiniGame() {
+      stopMiniGameTimer();
+      const deck = [...MG_EDITOR_PROMPTS].sort(() => Math.random() - 0.5);
+      let idx = 0;
+      let score = 0;
+      let lives = 3;
+      let locked = false;
+      const stage = document.getElementById("miniGameStage");
+
+      function renderStep() {
+        if (idx >= deck.length || lives <= 0) {
+          playMiniGameTone("win");
+          const isRecord = saveMiniGameBestScore("editor", score);
+          recordUsageLog("LAB_ACTIVITY", `เล่นมินิเกม Editor's Bin ได้ ${score}/${deck.length} คะแนน`);
+          stage.innerHTML = `
+            <div class="text-center py-4 space-y-3">
+              <div class="text-xs font-display text-cinema-gold uppercase tracking-wider">${lives <= 0 ? "หัวใจหมดแล้ว!" : isRecord ? "พิชิตภารกิจ & สถิติใหม่!" : "จบภารกิจ Editor's Bin!"}</div>
+              <div class="text-4xl font-display font-extrabold text-white">${score} <span class="text-lg text-gray-400">/ ${deck.length}</span></div>
+              <p class="text-xs sm:text-sm text-gray-300">${score >= 8 ? "ยอดเยี่ยม! คุณพร้อมลงมือตัดต่อและวางพล็อตหนังสั้นแล้ว" : "ทำได้ดีมาก ลองเล่นอีกครั้งเพื่อเก็บคะแนนเต็ม 10/10!"}</p>
+              <div class="flex justify-center gap-3 pt-2">
+                <button id="btnReplayEdMG" class="px-5 py-2.5 rounded-xl bg-cinema-gold hover:bg-cinema-goldDark text-black font-display font-bold text-xs">เล่นใหม่อีกครั้ง</button>
+                <button id="btnBackEdMG" class="px-4 py-2.5 rounded-xl bg-cinema-surface border border-cinema-border text-xs font-display text-gray-300">กลับหน้ามินิเกม</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("btnReplayEdMG").addEventListener("click", startEditorMiniGame);
+          document.getElementById("btnBackEdMG").addEventListener("click", renderMiniGameIntro);
+          return;
+        }
+
+        locked = false;
+        const q = deck[idx];
+        const opts = [...q.options].sort(() => Math.random() - 0.5);
+        const hearts = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+
+        stage.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-cinema-gold/15 text-cinema-gold font-display font-bold text-xs">ข้อ ${idx + 1}/${deck.length}</span>
+                <span class="px-2.5 py-1 rounded-full bg-cinema-surface border border-cinema-border text-xs font-display text-gray-300">${q.badge}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm" aria-label="หัวใจคงเหลือ">${hearts}</span>
+                <span class="text-xs font-display font-bold text-emerald-400">ถูก: ${score}</span>
+                <button id="btnQuitEdMG" class="text-xs text-gray-400 hover:text-red-400 font-display">ออกเกม</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-cinema-surface border border-cinema-border p-4 text-center">
+              <div class="text-base sm:text-lg font-display font-bold text-white">${q.prompt}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${opts.map(opt => `
+                <button data-ed-opt="${opt}" class="mg-ed-opt p-3.5 rounded-xl bg-cinema-surface hover:bg-cinema-gold hover:text-black border border-cinema-border font-display font-semibold text-sm text-left transition">${opt}</button>
+              `).join("")}
+            </div>
+            <div id="mgEdTip" class="hidden rounded-xl p-3 text-xs font-display"></div>
+          </div>
+        `;
+
+        document.getElementById("btnQuitEdMG").addEventListener("click", renderMiniGameIntro);
+        stage.querySelectorAll(".mg-ed-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (locked) return;
+            locked = true;
+            const picked = btn.dataset.edOpt;
+            const tipBox = document.getElementById("mgEdTip");
+            if (picked === q.answer) {
+              score++;
+              playMiniGameTone("correct");
+              tipBox.className = "rounded-xl p-3 text-xs font-display bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+              tipBox.textContent = `ถูกต้อง! — ${q.tip}`;
+            } else {
+              lives--;
+              playMiniGameTone("wrong");
+              tipBox.className = "rounded-xl p-3 text-xs font-display bg-red-500/15 border border-red-500/40 text-red-300";
+              tipBox.textContent = `คำตอบที่ถูกคือ "${q.answer}" — ${q.tip}`;
+            }
+            idx++;
+            setTimeout(renderStep, 1100);
+          });
+        });
+      }
+      renderStep();
+    }
+
+    document.querySelectorAll(".mg-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeMiniGameTab = btn.dataset.mgTab;
+        document.querySelectorAll(".mg-tab-btn").forEach(b => {
+          const active = b.dataset.mgTab === activeMiniGameTab;
+          b.className = active
+            ? "mg-tab-btn px-3.5 py-2 rounded-xl bg-cinema-gold text-black font-display font-bold text-xs flex items-center gap-1.5 transition"
+            : "mg-tab-btn px-3.5 py-2 rounded-xl bg-cinema-bg hover:bg-cinema-card border border-cinema-border text-gray-300 font-display font-semibold text-xs flex items-center gap-1.5 transition";
+        });
+        renderMiniGameIntro();
+      });
+    });
+
+    document.getElementById("btnMiniGameMute").addEventListener("click", () => {
+      miniGameMuted = !miniGameMuted;
+      document.getElementById("mgSoundOnIcon").classList.toggle("hidden", miniGameMuted);
+      document.getElementById("mgSoundOffIcon").classList.toggle("hidden", !miniGameMuted);
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = safeGetStorage(STORAGE_KEY_THEME) || "dark";
+      applyTheme(savedTheme);
       renderStudentUI();
+      renderMiniGameIntro();
       if (appState.currentStudent) {
         document.getElementById("modalCheckIn").classList.add("hidden");
       }
